@@ -1,7 +1,7 @@
-import AdminApp from "./AdminApp";
+import AdminPageClient from "./AdminPageClient";
 
 export const dynamic = "force-dynamic";
 
 export default function AdminPage() {
-	return <AdminApp />;
+	return <AdminPageClient />;
 }
