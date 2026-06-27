@@ -15,6 +15,13 @@
       "when": 1782535849595,
       "tag": "0001_reports_admin_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782578854261,
+      "tag": "0002_adorable_radioactive_man",
+      "breakpoints": true
     }
   ]
 }
