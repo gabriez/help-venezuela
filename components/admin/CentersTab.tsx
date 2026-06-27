@@ -128,11 +128,6 @@ export default function CentersTab() {
                         color: "text-secondary",
                         label: "Necesario",
                       },
-                      unconfirmed: {
-                        icon: Clock,
-                        color: "text-on-surface-variant",
-                        label: "Sin confirmar",
-                      },
                     }[displayStatus];
                     const StatusIcon = statusConfig.icon;
                     return (

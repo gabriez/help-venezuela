@@ -45,11 +45,6 @@ const STATUS_BADGE: Record<
     icon: "🔄",
     className: "text-secondary",
   },
-  unconfirmed: {
-    label: "Sin confirmar",
-    icon: "❓",
-    className: "text-on-surface-variant",
-  },
 };
 
 export default function CenterSheet({
@@ -60,7 +55,7 @@ export default function CenterSheet({
   const { addReport } = useApp();
   const [resourceModalOpen, setResourceModalOpen] = useState(false);
   const [resourceFilter, setResourceFilter] = useState<
-    "all" | "covered" | "needed" | "unconfirmed"
+    "all" | "covered" | "needed"
   >("all");
   const [showReport, setShowReport] = useState(false);
   const [reportReason, setReportReason] = useState<string | null>(null);
