@@ -3,6 +3,7 @@ import type {
 	EntityConfig,
 	EmergencyEntity,
 	HelpRequest,
+	ResourceItem,
 	SupplySummary,
 } from "@/types";
 
@@ -63,6 +64,9 @@ export const ROUTES = {
 	adminLogin: "/admin/login" as const,
 } as const;
 
+const SAMPLE_TS = "2026-06-26T00:00:00Z";
+const COVERED: ResourceItem["status"] = "covered";
+
 export const SAMPLE_CENTERS: EmergencyEntity[] = [
 	{
 		id: "ref-001",
@@ -73,23 +77,23 @@ export const SAMPLE_CENTERS: EmergencyEntity[] = [
 		phone: "+58-212-555-0101",
 		description:
 			"Refugio habilitado en iglesia local. Capacidad: 80 personas. Cuenta con agua potable y alimentos no perecederos.",
-		timestamp: "2026-06-26T00:00:00Z",
+		timestamp: SAMPLE_TS,
 		resources: [
 			{
 				name: "Agua potable",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
 			{
 				name: "Alimentos",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
-			{ name: "Camas", status: "covered", timestamp: "2026-06-26T00:00:00Z" },
+			{ name: "Camas", status: COVERED, timestamp: SAMPLE_TS },
 			{
 				name: "Kit médico",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
 		],
 	},
@@ -102,23 +106,23 @@ export const SAMPLE_CENTERS: EmergencyEntity[] = [
 		phone: "+58-212-555-0102",
 		description:
 			"Polideportivo habilitado como refugio temporal. Capacidad: 200 personas.",
-		timestamp: "2026-06-26T00:00:00Z",
+		timestamp: SAMPLE_TS,
 		resources: [
 			{
 				name: "Agua potable",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
 			{
 				name: "Alimentos",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
-			{ name: "Camas", status: "covered", timestamp: "2026-06-26T00:00:00Z" },
+			{ name: "Camas", status: COVERED, timestamp: SAMPLE_TS },
 			{
 				name: "Electricidad",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
 		],
 	},
@@ -131,23 +135,23 @@ export const SAMPLE_CENTERS: EmergencyEntity[] = [
 		phone: "+58-212-555-0201",
 		description:
 			"Hospital principal. Servicio de emergencias 24h. Disponibilidad limitada de insumos.",
-		timestamp: "2026-06-26T00:00:00Z",
+		timestamp: SAMPLE_TS,
 		resources: [
 			{
 				name: "Emergencias",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
-			{ name: "Cirugía", status: "covered", timestamp: "2026-06-26T00:00:00Z" },
+			{ name: "Cirugía", status: COVERED, timestamp: SAMPLE_TS },
 			{
 				name: "Pediatría",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
 			{
 				name: "Farmacia",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
 		],
 	},
@@ -160,22 +164,22 @@ export const SAMPLE_CENTERS: EmergencyEntity[] = [
 		phone: "+58-241-555-0202",
 		description:
 			"Centro de salud comunitario. Atiende emergencias menores y consultas generales.",
-		timestamp: "2026-06-26T00:00:00Z",
+		timestamp: SAMPLE_TS,
 		resources: [
 			{
 				name: "Consulta general",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
 			{
 				name: "Emergencias",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
 			{
 				name: "Farmacia básica",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
 		],
 	},
@@ -188,20 +192,20 @@ export const SAMPLE_CENTERS: EmergencyEntity[] = [
 		phone: "+58-212-555-0301",
 		description:
 			"Centro de acopio principal del este de Caracas. Recibiendo donaciones.",
-		timestamp: "2026-06-26T00:00:00Z",
+		timestamp: SAMPLE_TS,
 		resources: [
 			{
 				name: "Alimentos",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
-			{ name: "Ropa", status: "covered", timestamp: "2026-06-26T00:00:00Z" },
+			{ name: "Ropa", status: COVERED, timestamp: SAMPLE_TS },
 			{
 				name: "Medicamentos",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
-			{ name: "Agua", status: "covered", timestamp: "2026-06-26T00:00:00Z" },
+			{ name: "Agua", status: COVERED, timestamp: SAMPLE_TS },
 		],
 	},
 	{
@@ -213,14 +217,14 @@ export const SAMPLE_CENTERS: EmergencyEntity[] = [
 		phone: "+58-251-555-0302",
 		description:
 			"Punto de recolección en la gobernación. Necesitan transporte para distribución.",
-		timestamp: "2026-06-26T00:00:00Z",
+		timestamp: SAMPLE_TS,
 		resources: [
 			{
 				name: "Alimentos",
-				status: "covered",
-				timestamp: "2026-06-26T00:00:00Z",
+				status: COVERED,
+				timestamp: SAMPLE_TS,
 			},
-			{ name: "Agua", status: "covered", timestamp: "2026-06-26T00:00:00Z" },
+			{ name: "Agua", status: COVERED, timestamp: SAMPLE_TS },
 		],
 	},
 ];
