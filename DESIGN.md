@@ -133,6 +133,7 @@ Refugios y Ayuda Ven es una **red de emergencia ciudadana** para Venezuela. El d
 El estilo es **Funcionalismo de Emergencia**. No hay decoración que no sirva: cada elemento visual tiene un propósito operativo. La interfaz es oscura por defecto para ahorrar batería en pantallas AMOLED y reducir el deslumbramiento en exteriores nocturnos. Los mapas y marcadores son el centro de todo.
 
 **Principios rectores:**
+
 - **Mobile-first:** la app se opera con una mano. Los formularios se completan en menos de 60 segundos.
 - **Contenido sobre continente:** los datos críticos (teléfonos, recursos, tipo de rescate) son visibles sin scroll.
 - **La urgencia manda:** las solicitudes de Rescate (rojo) tienen prioridad visual absoluta sobre cualquier otro marcador.
@@ -143,6 +144,7 @@ El estilo es **Funcionalismo de Emergencia**. No hay decoración que no sirva: c
 La paleta usa un **fondo oscuro profundo** (#0f0f12) que maximiza el contraste de los marcadores en el mapa y reduce la fatiga visual en uso prolongado.
 
 ### Colores funcionales del mapa
+
 Estos colores identifican cada tipo de entidad y deben mantenerse consistentes en marcadores y etiquetas:
 
 | Entidad | Color | Hex | Rol |
@@ -172,6 +174,7 @@ Estos colores identifican cada tipo de entidad y deben mantenerse consistentes e
 3. **JetBrains Mono** — Datos técnicos (IDs, coordenadas, timestamps). Asegura que caracteres similares (0/O, 1/l) no se confundan.
 
 ### Reglas de emergencia
+
 - **Tamaño mínimo en móvil: 16px** para body — incluso en labels. La emergencia no perdona letra chica.
 - Headlines son compactas (leading ajustado) para maximizar información visible en pantalla.
 - Los teléfonos y datos de contacto se muestran en `label-emergency` (16px/700) — no se ocultan detrás de interacciones.
@@ -180,16 +183,19 @@ Estos colores identifican cada tipo de entidad y deben mantenerse consistentes e
 ## Layout & Spacing
 
 ### Mobile-first grid
+
 - **4 columnas** en mobile, **12 columnas** en desktop (>768px).
 - El contenido principal es de ancho completo en mobile — sin márgenes laterales que desperdicien espacio.
 - En desktop, el mapa ocupa el ancho total con paneles superpuestos (drawer/ficha).
 
 ### Touch targets
+
 - Todos los elementos interactivos mantienen **mínimo 48px de altura**.
 - Los botones de acción principal ocupan el ancho completo en mobile para facilitar el uso con una mano.
 - Los marcadores del mapa tienen área táctil ampliada (44x44px mínimo visual + padding).
 
 ### Jerarquía vertical
+
 - **Mapa:** siempre visible, ocupa toda la pantalla. Los paneles se superponen.
 - **Panel inferior (bottom sheet):** fichas de centro y solicitudes. Ocupa ~40% de la altura en reposo, ~80% expandido.
 - **Floating Action Button (FAB):** "+" para publicar nuevo centro o solicitud. Posición fija abajo-derecha.
@@ -214,12 +220,14 @@ La app usa **capas transparentes** sobre el mapa. No hay sombras decorativas —
 ## Components
 
 ### Mapa (Leaflet/OSM)
+
 - El mapa **no tiene bordes** — ocupa todo el viewport.
 - Los controles de zoom se estilizan con los colores del sistema.
 - Marcadores personalizados con iconos SVG: fondo circular con borde blanco de 2px, icono en color correspondiente.
 - Los marcadores de **Rescate** tienen un glow rojo pulsante (1 flash por segundo, no animación continua).
 
 ### Bottom Sheet (Ficha de centro/solicitud)
+
 - Se abre desde abajo, cubriendo ~40% de la pantalla.
 - Header: nombre + tipo + distancia. Teléfono siempre visible.
 - Body: recursos necesitados (con estado de confirmación), descripción.
@@ -227,6 +235,7 @@ La app usa **capas transparentes** sobre el mapa. No hay sombras decorativas —
 - Pull-handle visible en la parte superior para expandir/cerrar.
 
 ### Formularios
+
 - Sin labels flotantes — los labels están **siempre visibles arriba** del campo.
 - Inputs con fondo más claro (#1a1a1e) y borde 1px (#3f3f46).
 - Focus: borde primary (#f97316) 2px.
@@ -234,12 +243,14 @@ La app usa **capas transparentes** sobre el mapa. No hay sombras decorativas —
 - Selector de tipo con chips visuales (icono + texto), no dropdown.
 
 ### Panel de moderación
+
 - Ruta protegida por contraseña simple.
 - Diseño tipo inbox: lista vertical de reportes con estado, timestamp, y acciones (ocultar/eliminar/ignorar).
 - Cada item muestra el tipo de entidad, ubicación aproximada, y motivo del reporte.
 - Log de acciones: tabla cronológica simple.
 
 ### Botón de reportar
+
 - Icono de bandera o "!" dentro de la ficha.
 - Al tocarlo, abre un modal mínimo: selector de motivo (texto libre) + enviar.
 - No requiere confirmación — el reporte se envía inmediatamente al panel.

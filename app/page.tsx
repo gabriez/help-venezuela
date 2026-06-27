@@ -11,6 +11,7 @@ import { HelpProvider, useHelp } from "@/components/help/HelpContext";
 import HelpOverlay from "@/components/help/HelpOverlay";
 import BottomBar from "@/components/layout/BottomBar";
 import Header from "@/components/layout/Header";
+import MapLegend from "@/components/map/MapLegend";
 import HelpRequestForm from "@/components/request/HelpRequestForm";
 import RequestSheet from "@/components/request/RequestSheet";
 import Fab from "@/components/ui/FAB";
@@ -159,7 +160,10 @@ export default function HomePage() {
             onSearchSelect={handleSearchGlobal}
           />
 
-          <div className="flex-1 relative" data-tour="map">
+          <main className="flex-1 relative" data-tour="map">
+            <h2 className="sr-only">
+              Mapa de centros de ayuda y solicitudes de emergencia en Venezuela
+            </h2>
             <MapView
               centers={centers}
               requests={requests}
@@ -169,7 +173,8 @@ export default function HomePage() {
               onMarkerSelect={handleMarkerSelect}
               onRequestSelect={handleRequestSelect}
             />
-          </div>
+            <MapLegend />
+          </main>
         </div>
 
         {selectedCenter && (
