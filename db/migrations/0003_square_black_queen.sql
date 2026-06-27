@@ -1,0 +1,2 @@
+ALTER TABLE "help_requests" DROP CONSTRAINT "help_requests_type_check";--> statement-breakpoint
+ALTER TABLE "help_requests" ADD CONSTRAINT "help_requests_type_check" CHECK ("help_requests"."type" in ('rescue','food','water','meds','personnel'));

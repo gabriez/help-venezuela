@@ -1,14 +1,14 @@
-import {
-  pgTable,
-  uuid,
-  text,
-  doublePrecision,
-  boolean,
-  timestamp,
-  index,
-  check,
-} from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  doublePrecision,
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 export const helpRequests = pgTable(
   "help_requests",
@@ -28,7 +28,7 @@ export const helpRequests = pgTable(
   (table) => ({
     typeCheck: check(
       "help_requests_type_check",
-      sql`${table.type} in ('rescue','food','water','meds')`,
+      sql`${table.type} in ('rescue','food','water','meds','personnel')`,
     ),
     typeIdx: index("help_requests_type_idx").on(table.type),
     expiredIdx: index("help_requests_expired_idx").on(table.expired),
