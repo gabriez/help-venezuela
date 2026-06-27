@@ -60,9 +60,16 @@ export default function HelpRequestForm({
 	const update = useCallback(
 		<K extends keyof FormState>(key: K, value: FormState[K]) => {
 			setForm((prev) => ({ ...prev, [key]: value }));
-			if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
+			setErrors((prev) => {
+				if (prev[key]) {
+					const next = { ...prev };
+					delete next[key];
+					return next;
+				}
+				return prev;
+			});
 		},
-		[errors],
+		[],
 	);
 
 	const handleSubmit = useCallback(() => {

@@ -9,7 +9,7 @@ import {
 	Search,
 	X,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ENTITY_CONFIGS } from "@/lib/constants";
 import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
 import type { EmergencyEntity, ResourceItem } from "@/types";
@@ -125,10 +125,15 @@ export default function SupplyList({
 		});
 	}, [filtered]);
 
-	// Expand all groups by default on first render
-	if (expandedStates.size === 0 && groupedCenters.length > 0) {
-		setExpandedStates(new Set(groupedCenters.map(([key]) => key)));
-	}
+	// Expand all groups by default when data changes
+	// Sync expanded state with grouped data on first load — intentional pattern
+	// to expand all groups by default without pre-computing state before data.
+
+	useEffect(() => {
+		if (expandedStates.size === 0 && groupedCenters.length > 0) {
+			setExpandedStates(new Set(groupedCenters.map(([key]) => key)));
+		}
+	}, [groupedCenters, expandedStates.size]);
 
 	const toggleGroup = useCallback((key: string) => {
 		setExpandedStates((prev) => {
