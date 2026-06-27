@@ -109,7 +109,7 @@ export default function CenterSheet({
         className={`
           fixed bg-surface-container-low border-outline-variant
        top-20 md:h-full md:w-[380px] md:border-l
-          bottom-0 left-0 right-0 max-h-[85%] rounded-t-2xl md:rounded-t-none pb-[var(--safe-bottom)]
+          bottom-0 left-5 right-0 max-h-[85%] rounded-t-2xl md:rounded-t-none pb-[var(--safe-bottom)]
           flex flex-col z-120
           animate-hv-slide-up
         `}
