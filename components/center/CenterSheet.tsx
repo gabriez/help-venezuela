@@ -232,6 +232,11 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 												<span className="block text-on-surface truncate">
 													{res.name}
 												</span>
+												{res.quantity && (
+													<span className="block text-xs text-tertiary mt-0.5 font-semibold">
+														{res.quantity}
+													</span>
+												)}
 												<span className="block text-xs text-on-surface-variant mt-0.5">
 													{resourceTimeAgo(res.timestamp)}
 												</span>

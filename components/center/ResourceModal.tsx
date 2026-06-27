@@ -49,6 +49,7 @@ export default function ResourceModal({
 	onClose,
 }: ResourceModalProps) {
 	const [name, setName] = useState("");
+	const [quantity, setQuantity] = useState("");
 	const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
 		null,
 	);
@@ -57,8 +58,11 @@ export default function ResourceModal({
 		const trimmed = name.trim();
 		if (!trimmed) return;
 
+		const qty = quantity.trim() || undefined;
+
 		const newRes: ResourceItem = {
 			name: trimmed,
+			...(qty ? { quantity: qty } : {}),
 			status: "needed",
 			timestamp: new Date().toISOString(),
 			...(coords ? { lat: coords.lat, lng: coords.lng } : {}),
@@ -118,6 +122,15 @@ export default function ResourceModal({
 								}}
 							/>
 
+							<input
+								type="text"
+								inputMode="numeric"
+								value={quantity}
+								onChange={(e) => setQuantity(e.target.value)}
+								placeholder="Cantidad (ej: 50, 200 litros, 10 cajas)"
+								className="w-full h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+							/>
+
 							{/* Optional location picker */}
 							<details className="group">
 								<summary className="flex items-center gap-2 text-sm text-on-surface-variant cursor-pointer hover:text-on-surface">
@@ -167,6 +180,11 @@ export default function ResourceModal({
 														<span className="block text-sm text-on-surface truncate">
 															{item.name}
 														</span>
+														{item.quantity && (
+															<span className="block text-xs text-on-surface-variant mt-0.5">
+																{item.quantity}
+															</span>
+														)}
 														<span className="flex items-center gap-1 text-xs text-on-surface-variant mt-0.5">
 															<Clock size={11} />
 															{resourceTimeAgo(item.timestamp)}

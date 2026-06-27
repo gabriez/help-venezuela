@@ -35,6 +35,7 @@ export interface HelpRequest {
 
 export interface ResourceItem {
 	name: string;
+	quantity?: string;
 	status: "needed" | "covered" | "unconfirmed";
 	timestamp: string;
 	lat?: number;

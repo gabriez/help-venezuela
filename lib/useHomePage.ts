@@ -42,11 +42,22 @@ export function useHomePage() {
 
 	// ── Panels ───────────────────────────────────────────────────
 	const [sidebarOpen, setSidebarOpen] = useState(false);
-	const [selectedCenter, setSelectedCenter] = useState<EmergencyEntity | null>(
-		null,
+	const [selectedCenterId, setSelectedCenterId] = useState<string | null>(null);
+	const selectedCenter = useMemo(
+		() =>
+			selectedCenterId
+				? centers.find((c) => c.id === selectedCenterId) ?? null
+				: null,
+		[centers, selectedCenterId],
 	);
-	const [selectedRequest, setSelectedRequest] =
-		useState<HelpRequest | null>(null);
+	const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+	const selectedRequest = useMemo(
+		() =>
+			selectedRequestId
+				? requests.find((r) => r.id === selectedRequestId) ?? null
+				: null,
+		[requests, selectedRequestId],
+	);
 	const [formOpen, setFormOpen] = useState(false);
 	const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
 	const [supplyListOpen, setSupplyListOpen] = useState(false);
@@ -76,12 +87,12 @@ export function useHomePage() {
 	);
 
 	const handleMarkerSelect = useCallback(
-		(center: EmergencyEntity) => setSelectedCenter(center),
+		(center: EmergencyEntity) => setSelectedCenterId(center.id),
 		[],
 	);
 
 	const handleRequestSelect = useCallback(
-		(request: HelpRequest) => setSelectedRequest(request),
+		(request: HelpRequest) => setSelectedRequestId(request.id),
 		[],
 	);
 
@@ -119,8 +130,8 @@ export function useHomePage() {
 		selectedRequest,
 		handleMarkerSelect,
 		handleRequestSelect,
-		closeSheet: () => setSelectedCenter(null),
-		closeRequestSheet: () => setSelectedRequest(null),
+		closeSheet: () => setSelectedCenterId(null),
+		closeRequestSheet: () => setSelectedRequestId(null),
 		formOpen,
 		setFormOpen,
 		helpRequestFormOpen,
