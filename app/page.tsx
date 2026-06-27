@@ -16,6 +16,7 @@ import RequestSheet from "@/components/request/RequestSheet";
 import Fab from "@/components/ui/FAB";
 import { isTourDone, markTourDone } from "@/lib/storage";
 import { useHomePage } from "@/lib/useHomePage";
+import type { GeocodeResult } from "@/lib/geocode";
 import type { EntityType } from "@/types";
 import type { EmergencyEntity, HelpRequest } from "@/types/entity";
 
@@ -38,6 +39,7 @@ function SidebarWithTour({
   toggleType,
   centers,
   requests,
+  onSearchSelect,
 }: {
   sidebarOpen: boolean;
   setSidebarOpen: (v: boolean) => void;
@@ -45,6 +47,7 @@ function SidebarWithTour({
   toggleType: (type: EntityType) => void;
   centers: EmergencyEntity[];
   requests: HelpRequest[];
+  onSearchSelect?: (result: GeocodeResult) => void;
 }) {
   const { currentTarget } = useHelp();
   const isForcedByTour = useMemo(
@@ -75,6 +78,7 @@ function SidebarWithTour({
           onClose={() => setSidebarOpen(false)}
           centers={centers}
           requests={requests}
+          onSearchSelect={onSearchSelect}
         />
       </aside>
 
@@ -116,6 +120,7 @@ export default function HomePage() {
     handleSubmitCenter,
     handleUpdateResources,
     handleSubmitRequest,
+    handleSearchGlobal,
     centerCount,
     requestCount,
   } = useHomePage();
@@ -148,6 +153,7 @@ export default function HomePage() {
             toggleType={toggleType}
             centers={centers}
             requests={requests}
+            onSearchSelect={handleSearchGlobal}
           />
 
           <div className="flex-1 relative" data-tour="map">

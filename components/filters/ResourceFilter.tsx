@@ -15,6 +15,8 @@ import { EntityType } from "@/types";
 import { useMemo } from "react";
 import type { EmergencyEntity, EntityConfig, HelpRequest } from "@/types";
 import { ENTITY_CONFIGS } from "@/lib/constants";
+import LocationSearch from "@/components/ui/LocationSearch";
+import type { GeocodeResult } from "@/lib/geocode";
 
 interface ResourceFilterProps {
   visibleTypes: Set<EntityType>;
@@ -22,6 +24,8 @@ interface ResourceFilterProps {
   onClose: () => void;
   centers: EmergencyEntity[];
   requests: HelpRequest[];
+  /** Cuando el usuario busca un lugar desde el panel de filtros y lo selecciona */
+  onSearchSelect?: (result: GeocodeResult) => void;
 }
 
 function CheckIcon() {
@@ -65,6 +69,7 @@ export default function ResourceFilter({
   onClose,
   centers,
   requests,
+  onSearchSelect,
 }: ResourceFilterProps) {
   // Dynamic: compute existing types from data
   const existingTypes = useMemo(() => {
@@ -132,6 +137,19 @@ export default function ResourceFilter({
           <X size={20} />
         </button>
       </div>
+
+      {/* Buscador global — reusa LocationSearch que ya tiene Nominatim integrado */}
+      {onSearchSelect && (
+        <section>
+          <h2 className="font-heading text-headline-sm text-on-surface mb-3">
+            Buscar lugar
+          </h2>
+          <LocationSearch
+            onSelect={onSearchSelect}
+            placeholder="Buscar ciudad, estado, referencia…"
+          />
+        </section>
+      )}
 
       {/* Entity checkboxes — dynamic */}
       <section>

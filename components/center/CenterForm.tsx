@@ -167,6 +167,14 @@ export default function CenterForm({
           <LocationPicker
             value={form.coords}
             onChange={(coords) => updateField("coords", coords)}
+            onAddressFound={(addr) => {
+              updateField("address", addr);
+              setErrors((prev) => {
+                const next = { ...prev };
+                delete next.address;
+                return next;
+              });
+            }}
           />
           {errors.coords && (
             <p className="text-xs text-error">{errors.coords}</p>

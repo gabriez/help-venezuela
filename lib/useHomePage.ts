@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import type { EmergencyEntity, HelpRequest, ResourceItem } from "@/types";
 import { EntityType } from "@/types";
 import { useApp } from "@/lib/AppContext";
+import type { GeocodeResult } from "@/lib/geocode";
 
 const ALL_TYPES: readonly EntityType[] = [
 	EntityType.Shelter,
@@ -98,11 +99,40 @@ export function useHomePage() {
 		[],
 	);
 
-	// ── SupplyList center select (opens sheet + focuses map) ──
+	// ── Map focus control (centers, flies, or fits to location) ──
+	/**
+	 * focusCoords: cuando cambia, el MapView reacciona moviendo el mapa.
+	 * - lat/lng: siempre presente, coordenadas destino
+	 * - bounds: opcional. Si existe, MapView hace fitBounds() en vez de flyTo()
+	 *
+	 * Se usa desde:
+	 * - handleSearchGlobal — búsqueda por lugar (boundingbox opcional)
+	 * - handleSupplyListCenterSelect — click en un centro desde la lista de suministros
+	 */
 	const [focusCoords, setFocusCoords] = useState<{
 		lat: number;
 		lng: number;
+		bounds?: [number, number, number, number];
 	} | null>(null);
+
+	/**
+	 * handleSearchGlobal: cuando el usuario busca un lugar desde el panel
+	 * de filtros y selecciona un resultado.
+	 *
+	 * Si el resultado tiene boundingbox, lo pasamos para que MapView
+	 * haga fitBounds (muestra el área completa). Si no, solo las
+	 * coordenadas y el mapa hace flyTo con zoom 14.
+	 */
+	const handleSearchGlobal = useCallback(
+		(result: GeocodeResult) => {
+			setFocusCoords({
+				lat: result.lat,
+				lng: result.lng,
+				bounds: result.boundingbox,
+			});
+		},
+		[],
+	);
 
 	const handleSupplyListCenterSelect = useCallback(
 		(center: EmergencyEntity) => {
@@ -163,6 +193,7 @@ export function useHomePage() {
 		handleSubmitRequest,
 		addReport,
 		focusCoords,
+		handleSearchGlobal,
 		handleSupplyListCenterSelect,
 		centerCount,
 		requestCount: activeRequests.length,

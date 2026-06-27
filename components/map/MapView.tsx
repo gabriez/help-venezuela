@@ -8,12 +8,19 @@ import type { EmergencyEntity, EntityConfig, HelpRequest } from "@/types";
 import { EntityType } from "@/types";
 import type { ReportEntry } from "@/types/admin";
 
+export interface FocusTarget {
+	lat: number;
+	lng: number;
+	/** Si está presente, el mapa hace fitBounds() en vez de flyTo() */
+	bounds?: [number, number, number, number];
+}
+
 interface MapViewProps {
 	centers: EmergencyEntity[];
 	requests: HelpRequest[];
 	visibleTypes: Set<EntityType>;
 	reports: ReportEntry[];
-	focusCoords?: { lat: number; lng: number } | null;
+	focusCoords?: FocusTarget | null;
 	onMarkerSelect?: (center: EmergencyEntity) => void;
 	onRequestSelect?: (request: HelpRequest) => void;
 }
@@ -205,12 +212,31 @@ export default function MapView({
 		onRequestSelect,
 	]);
 
-	// Fly to coordinates when focusCoords changes
-	useEffect(() => {
-		const map = mapRef.current;
-		if (!map || !focusCoords) return;
-		map.flyTo([focusCoords.lat, focusCoords.lng], 14, { duration: 0.8 });
-	}, [focusCoords]);
+  /**
+   * Reacciona a focusCoords: mueve el mapa cuando el usuario selecciona
+   * un lugar desde el buscador global o la lista de suministros.
+   *
+   * Dos modos:
+   * 1. Si focusCoords tiene bounds → fitBounds() para mostrar el área
+   *    (ej: búsqueda de "Caracas" → muestra el Área Metropolitana)
+   * 2. Si no tiene bounds → flyTo() con zoom 14 (ej: selección de un
+   *    centro desde la lista de suministros)
+   */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !focusCoords) return;
+
+    if (focusCoords.bounds) {
+      // Tiene área definida → ajusta zoom para que entre completa
+      const [south, north, west, east] = focusCoords.bounds;
+      map.fitBounds(L.latLngBounds([south, west], [north, east]), {
+        padding: [48, 48],
+      });
+    } else {
+      // Solo coordenadas → vuela al punto con zoom 14
+      map.flyTo([focusCoords.lat, focusCoords.lng], 14, { duration: 0.8 });
+    }
+  }, [focusCoords]);
 
 	return <div ref={containerRef} className="absolute inset-0 z-1" />;
 }
