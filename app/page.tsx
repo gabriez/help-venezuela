@@ -14,9 +14,9 @@ import Header from "@/components/layout/Header";
 import HelpRequestForm from "@/components/request/HelpRequestForm";
 import RequestSheet from "@/components/request/RequestSheet";
 import Fab from "@/components/ui/FAB";
+import type { GeocodeResult } from "@/lib/geocode";
 import { isTourDone, markTourDone } from "@/lib/storage";
 import { useHomePage } from "@/lib/useHomePage";
-import type { GeocodeResult } from "@/lib/geocode";
 import type { EntityType } from "@/types";
 import type { EmergencyEntity, HelpRequest } from "@/types/entity";
 
@@ -38,7 +38,7 @@ function SidebarWithTour({
   visibleTypes,
   toggleType,
   centers,
-  requests,
+  allRequests,
   onSearchSelect,
 }: {
   sidebarOpen: boolean;
@@ -46,7 +46,7 @@ function SidebarWithTour({
   visibleTypes: Set<EntityType>;
   toggleType: (type: EntityType) => void;
   centers: EmergencyEntity[];
-  requests: HelpRequest[];
+  allRequests: HelpRequest[];
   onSearchSelect?: (result: GeocodeResult) => void;
 }) {
   const { currentTarget } = useHelp();
@@ -58,8 +58,6 @@ function SidebarWithTour({
     () => isForcedByTour || sidebarOpen,
     [isForcedByTour, sidebarOpen],
   );
-  // const visible = ;
-  console.log(currentTarget);
 
   return (
     <>
@@ -77,7 +75,7 @@ function SidebarWithTour({
           onToggle={toggleType}
           onClose={() => setSidebarOpen(false)}
           centers={centers}
-          requests={requests}
+          requests={allRequests}
           onSearchSelect={onSearchSelect}
         />
       </aside>
@@ -97,6 +95,7 @@ function SidebarWithTour({
 export default function HomePage() {
   const {
     centers,
+    allRequests,
     requests,
     reports,
     visibleTypes,
@@ -156,7 +155,7 @@ export default function HomePage() {
             visibleTypes={visibleTypes}
             toggleType={toggleType}
             centers={centers}
-            requests={requests}
+            allRequests={allRequests}
             onSearchSelect={handleSearchGlobal}
           />
 

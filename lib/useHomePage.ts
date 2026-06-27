@@ -195,7 +195,8 @@ export function useHomePage() {
 
   return {
     centers,
-    requests: activeRequests,
+    allRequests: requests,       // sin filtrar — para que el panel de filtros detecte todos los tipos
+    requests: activeRequests,    // filtrados — para mapa y display
     reports,
     visibleTypes,
     toggleType,
