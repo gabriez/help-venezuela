@@ -49,7 +49,7 @@ export default function ResourceModal({
 	const [unit, setUnit] = useState("und");
 	const [customUnit, setCustomUnit] = useState("");
 
-	const UNIT_OPTIONS = ["ml", "und", "cj", "bto", "kg", "grs"];
+	const UNIT_OPTIONS = ["ml", "und", "cj", "bto", "kg", "grs", "lts"];
 
 	const handleAdd = useCallback(() => {
 		const trimmed = name.trim();

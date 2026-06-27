@@ -43,7 +43,7 @@ export interface ResourceItem {
 	lng?: number;
 }
 
-export const UNIT_OPTIONS = ["ml", "und", "cj", "bto", "kg", "grs"] as const;
+export const UNIT_OPTIONS = ["ml", "und", "cj", "bto", "kg", "grs", "lts"] as const;
 export type UnitOption = (typeof UNIT_OPTIONS)[number];
 
 export interface SupplySummary {
