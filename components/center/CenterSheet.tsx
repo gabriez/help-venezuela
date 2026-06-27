@@ -117,21 +117,18 @@ export default function CenterSheet({
 			{/* Backdrop */}
 			<div className="fixed inset-0 z-[110] bg-black/30" onClick={onClose} />
 
-			{/* Panel — mobile: bottom sheet, desktop: side panel */}
+			{/* Panel — mobile: fullscreen, desktop: side panel */}
 			<div
 				className={`
-          fixed bg-surface-container-low border-outline-variant
-       top-20 md:h-full md:w-[380px] md:border-l
-          bottom-0 left-5 right-0 max-h-[85%] rounded-t-2xl md:rounded-t-none pb-[var(--safe-bottom)]
-          flex flex-col z-120
-          animate-hv-slide-up
-        `}
+              fixed bg-surface-container-low border-outline-variant
+              inset-0
+              md:inset-auto md:top-20 md:left-5 md:right-0 md:bottom-0
+              md:h-full md:w-[380px] md:border-l
+              pb-[var(--safe-bottom)]
+              flex flex-col z-120
+              animate-hv-slide-up
+            `}
 			>
-				{/* Pull handle — mobile only */}
-				<div className="flex justify-center pt-2 pb-1 md:hidden">
-					<div className="w-10 h-1 rounded-full bg-outline" />
-				</div>
-
 				{/* Close button */}
 				<div className="flex justify-end px-3 pt-1 md:pt-3">
 					<button

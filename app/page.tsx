@@ -161,7 +161,10 @@ export default function HomePage() {
 						onSearchSelect={handleSearchGlobal}
 					/>
 
-					<div className="flex-1 relative" data-tour="map">
+					<main className="flex-1 relative" data-tour="map">
+						<h2 className="sr-only">
+							Mapa de centros de ayuda y solicitudes de emergencia en Venezuela
+						</h2>
 						<MapView
 							centers={centers}
 							requests={requests}
@@ -172,7 +175,7 @@ export default function HomePage() {
 							onRequestSelect={handleRequestSelect}
 						/>
 						<MapLegend />
-					</div>
+					</main>
 				</div>
 
 				{selectedCenter && (
