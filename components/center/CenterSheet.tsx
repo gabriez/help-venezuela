@@ -120,7 +120,7 @@ export default function CenterSheet({
         className={`
               fixed bg-surface-container-low border-outline-variant
               inset-0
-              md:inset-auto md:top-18 md:left-5 md:right-0 md:bottom-0
+              md:inset-auto md:top-18 md:left-5 md:right-0 md:bottom-3 bottom-1.5 top-1.5
               md:w-[380px] md:border-l
               pb-[var(--safe-bottom)]
               flex flex-col z-120
