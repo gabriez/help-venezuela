@@ -175,31 +175,6 @@ export default function CentersTab() {
           );
         })}
       </div>
-
-      {/* Hidden centers */}
-      {showHidden && hidden.length > 0 && (
-        <div className="space-y-1.5">
-          <h3 className="text-sm font-semibold text-on-surface-variant">
-            Ocultos
-          </h3>
-          {hidden.map((c) => (
-            <div
-              key={c.id}
-              className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-surface-container-low opacity-60"
-            >
-              <span className="flex-1 text-sm text-on-surface truncate">
-                {c.name}
-              </span>
-              <button
-                onClick={() => handleUnhide(c.id)}
-                className="text-xs font-semibold text-primary hover:underline"
-              >
-                Mostrar
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
