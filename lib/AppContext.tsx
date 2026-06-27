@@ -49,8 +49,8 @@ const AppContext = createContext<AppContextValue | null>(null);
 function AppContextBridge({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const mod = useModeration();
-  const { centers, publishCenter } = useCenters();
-  const { requests: requestsFromHook, publishRequest } = useHelpRequests();
+  const { centers, publishCenter, removeCenter: removeCenterFromHook } = useCenters();
+  const { requests: requestsFromHook, publishRequest, removeRequest: removeRequestFromHook } = useHelpRequests();
   const requests = requestsFromHook;
 
   // ── Centers ──────────────────────────────────────────────────────
@@ -66,9 +66,10 @@ function AppContextBridge({ children }: { children: ReactNode }) {
     [],
   );
 
-  const removeCenter = useCallback((_id: string) => {
-    // TODO: RNF-XX — delete from Supabase
-  }, []);
+  const removeCenter = useCallback(
+    (id: string) => removeCenterFromHook(id),
+    [removeCenterFromHook],
+  );
 
   // ── Requests ─────────────────────────────────────────────────────
   const addRequest = useCallback(
@@ -83,9 +84,10 @@ function AppContextBridge({ children }: { children: ReactNode }) {
     [],
   );
 
-  const removeRequest = useCallback((_id: string) => {
-    // TODO: RNF-XX — delete from Supabase
-  }, []);
+  const removeRequest = useCallback(
+    (id: string) => removeRequestFromHook(id),
+    [removeRequestFromHook],
+  );
 
   // ── Resources ────────────────────────────────────────────────────
   const updateResources = useCallback(

@@ -129,5 +129,24 @@ export function useHelpRequests() {
     [],
   );
 
-  return { requests, loading, pendingCount, error, publishRequest };
-}
+      const removeRequest = useCallback(async (id: string) => {
+        setRequests((prev) => {
+          const next = prev.filter((r) => r.id !== id);
+          setCacheItem(CACHE_KEY, next);
+          return next;
+        });
+
+        try {
+          const { error: dbError } = await supabase
+            .from('help_requests')
+            .delete()
+            .eq('id', id);
+          if (dbError) throw dbError;
+        } catch {
+          enqueueRetry({ id, type: 'delete', table: 'help_requests', payload: { id } });
+          setPendingCount(getPendingCount());
+        }
+      }, []);
+
+      return { requests, loading, pendingCount, error, publishRequest, removeRequest };
+    }

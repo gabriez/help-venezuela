@@ -10,7 +10,7 @@ const RETRY_INTERVAL = 30_000; // 30 seconds
 export interface RetryEntry<T = unknown> {
   id: string;
   type: 'create' | 'update' | 'delete';
-  table: 'centers' | 'help_requests';
+  table: string;
   payload: T;
   retryCount: number;
   lastAttempt: number | null;

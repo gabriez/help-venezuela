@@ -137,5 +137,24 @@ export function useCenters() {
     [],
   );
 
-  return { centers, loading, pendingCount, error, publishCenter };
-}
+      const removeCenter = useCallback(async (id: string) => {
+        setCenters((prev) => {
+          const next = prev.filter((c) => c.id !== id);
+          setCacheItem(CACHE_KEY, next);
+          return next;
+        });
+
+        try {
+          const { error: dbError } = await supabase
+            .from('centers')
+            .delete()
+            .eq('id', id);
+          if (dbError) throw dbError;
+        } catch {
+          enqueueRetry({ id, type: 'delete', table: 'centers', payload: { id } });
+          setPendingCount(getPendingCount());
+        }
+      }, []);
+
+      return { centers, loading, pendingCount, error, publishCenter, removeCenter };
+    }
