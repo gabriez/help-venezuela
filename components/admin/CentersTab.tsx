@@ -144,65 +144,60 @@ export default function CentersTab() {
 											Sin recursos registrados
 										</p>
 									)}
-										{resources.map((res, i) => {
-											const displayStatus = resolveResourceStatus(res);
-											const statusConfig = {
-												covered: {
-													icon: CheckCircle2,
-													color: "text-tertiary",
-													label: "Cubierto",
-												},
-												needed: {
-													icon: RefreshCw,
-													color: "text-secondary",
-													label: "Necesario",
-												},
-												unconfirmed: {
-													icon: Clock,
-													color: "text-on-surface-variant",
-													label: "Sin confirmar",
-												},
-											}[displayStatus];
-											const StatusIcon = statusConfig.icon;
-											return (
-												<div
-													key={i}
-													className="flex items-center gap-2 px-3 py-2 rounded-md bg-surface-container-low"
-												>
-													<div className="flex-1 min-w-0">
-														<span className="block text-sm text-on-surface truncate">
-															{res.name}
-														</span>
-														{res.quantity && (
-															<span className="block text-xs text-tertiary font-semibold">
-																{res.quantity}
-																{res.unit ? ` ${res.unit}` : ""}
-															</span>
-														)}
-													</div>
-													<span
-														className={`inline-flex items-center gap-1 text-xs font-semibold ${statusConfig.color}`}
-													>
-														<StatusIcon size={12} />
-														{statusConfig.label}
+									{resources.map((res, i) => {
+										const displayStatus = resolveResourceStatus(res);
+										const statusConfig = {
+											covered: {
+												icon: CheckCircle2,
+												color: "text-tertiary",
+												label: "Cubierto",
+											},
+											needed: {
+												icon: RefreshCw,
+												color: "text-secondary",
+												label: "Necesario",
+											},
+											unconfirmed: {
+												icon: Clock,
+												color: "text-on-surface-variant",
+												label: "Sin confirmar",
+											},
+										}[displayStatus];
+										const StatusIcon = statusConfig.icon;
+										return (
+											<div
+												key={i}
+												className="flex items-center gap-2 px-3 py-2 rounded-md bg-surface-container-low"
+											>
+												<div className="flex-1 min-w-0">
+													<span className="block text-sm text-on-surface truncate">
+														{res.name}
 													</span>
-													<button
-														onClick={() =>
-															handleDeleteResource(
-																c.id,
-																resources,
-																i,
-																res.name,
-															)
-														}
-														className="inline-flex items-center justify-center w-8 h-8 rounded-md text-error hover:bg-error/10 shrink-0"
-														aria-label={`Eliminar ${res.name}`}
-													>
-														<X size={14} />
-													</button>
+													{res.quantity && (
+														<span className="block text-xs text-tertiary font-semibold">
+															{res.quantity}
+															{res.unit ? ` ${res.unit}` : ""}
+														</span>
+													)}
 												</div>
-											);
-										})}
+												<span
+													className={`inline-flex items-center gap-1 text-xs font-semibold ${statusConfig.color}`}
+												>
+													<StatusIcon size={12} />
+													{statusConfig.label}
+												</span>
+												<button
+													onClick={() =>
+														handleDeleteResource(c.id, resources, i, res.name)
+													}
+													className="inline-flex items-center justify-center w-8 h-8 rounded-md text-error hover:bg-error/10 shrink-0"
+													aria-label={`Eliminar ${res.name}`}
+												>
+													<X size={14} />
+												</button>
+											</div>
+										);
+									})}
 								</div>
 							)}
 						</div>

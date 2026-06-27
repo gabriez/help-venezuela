@@ -1,14 +1,10 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import dynamic from "next/dynamic";
-import { X, Plus, MapPin, RefreshCw, CheckCircle2, Clock } from "lucide-react";
+import { X, Plus, RefreshCw, CheckCircle2, Clock } from "lucide-react";
 import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
 import type { ResourceItem } from "@/types";
 
-const LocationPicker = dynamic(() => import("@/components/ui/LocationPicker"), {
-	ssr: false,
-});
 
 interface ResourceModalProps {
 	open: boolean;
@@ -52,9 +48,6 @@ export default function ResourceModal({
 	const [quantity, setQuantity] = useState("");
 	const [unit, setUnit] = useState("und");
 	const [customUnit, setCustomUnit] = useState("");
-	const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
-		null,
-	);
 
 	const UNIT_OPTIONS = ["ml", "und", "cj", "bto", "kg", "grs"];
 
@@ -71,7 +64,7 @@ export default function ResourceModal({
 			...(unitVal ? { unit: unitVal } : {}),
 			status: "needed",
 			timestamp: new Date().toISOString(),
-			...(coords ? { lat: coords.lat, lng: coords.lng } : {}),
+
 		};
 
 		onAdd(newRes);
@@ -79,8 +72,7 @@ export default function ResourceModal({
 		setQuantity("");
 		setUnit("und");
 		setCustomUnit("");
-		setCoords(null);
-	}, [name, quantity, unit, customUnit, coords, onAdd]);
+	}, [name, quantity, unit, customUnit, onAdd]);
 
 	if (!open) return null;
 
@@ -164,16 +156,7 @@ export default function ResourceModal({
 								/>
 							)}
 
-							{/* Optional location picker */}
-							<details className="group">
-								<summary className="flex items-center gap-2 text-sm text-on-surface-variant cursor-pointer hover:text-on-surface">
-									<MapPin size={16} />
-									Agregar ubicación (opcional)
-								</summary>
-								<div className="mt-3">
-									<LocationPicker value={coords} onChange={setCoords} />
-								</div>
-							</details>
+
 
 							<button
 								onClick={handleAdd}
