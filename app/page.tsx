@@ -201,12 +201,12 @@ export default function HomePage() {
         />
 
         {/* Help tour button — always visible */}
-        <div className="fixed bottom-20 left-4 z-[250]">
+        {/*<div className="fixed bottom-20 left-4 z-[250]">
           <HelpButton onClick={() => setTourOpen(true)} />
-        </div>
+        </div>*/}
 
         {/* Help tour overlay */}
-        {tourOpen && <HelpOverlay onClose={handleCloseTour} />}
+        {/*{tourOpen && <HelpOverlay onClose={handleCloseTour} />}*/}
       </div>
     </HelpProvider>
   );
