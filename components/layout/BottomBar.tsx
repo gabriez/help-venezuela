@@ -16,10 +16,12 @@ export default function BottomBar({
 					<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#12E200] opacity-75"></span>
 					<span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#12E200]"></span>
 				</span>
-				<span className="text-on-surface">{centerCount} centros</span>
+				<span className="text-on-surface" suppressHydrationWarning>
+					{centerCount} centros
+				</span>
 			</div>
 			<span className="w-px h-5 bg-[#726f6d]" aria-hidden="true" />
-			<span className="font-bold text-(--color-error)">
+			<span className="font-bold text-(--color-error)" suppressHydrationWarning>
 				{requestCount} EMERGENCIAS
 			</span>
 		</div>

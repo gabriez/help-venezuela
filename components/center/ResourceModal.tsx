@@ -5,7 +5,6 @@ import { X, Plus, RefreshCw, CheckCircle2, Clock } from "lucide-react";
 import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
 import type { ResourceItem } from "@/types";
 
-
 interface ResourceModalProps {
 	open: boolean;
 	resources: ResourceItem[];
@@ -64,7 +63,6 @@ export default function ResourceModal({
 			...(unitVal ? { unit: unitVal } : {}),
 			status: "needed",
 			timestamp: new Date().toISOString(),
-
 		};
 
 		onAdd(newRes);
@@ -155,8 +153,6 @@ export default function ResourceModal({
 									className="w-full h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
 								/>
 							)}
-
-
 
 							<button
 								onClick={handleAdd}
