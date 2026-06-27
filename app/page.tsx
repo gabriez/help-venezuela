@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Header from "@/components/layout/Header";
 import BottomBar from "@/components/layout/BottomBar";
@@ -10,7 +10,8 @@ import CenterSheet from "@/components/center/CenterSheet";
 import CenterForm from "@/components/center/CenterForm";
 import { EntityType } from "@/types";
 import type { EmergencyEntity } from "@/types";
-import { SAMPLE_CENTERS, SAMPLE_REQUESTS } from "@/lib/constants";
+import { useCenters } from "@/hooks/useCenters";
+import { useHelpRequests } from "@/hooks/useHelpRequests";
 
 const MapView = dynamic(() => import("@/components/map/MapView"), {
   ssr: false,
@@ -42,12 +43,16 @@ export default function HomePage() {
     null,
   );
   const [formOpen, setFormOpen] = useState(false);
-  const [centers, setCenters] = useState<EmergencyEntity[]>(SAMPLE_CENTERS);
 
-  const handleSubmitCenter = useCallback((center: EmergencyEntity) => {
-    setCenters((prev) => [...prev, center]);
+  const { centers, publishCenter } = useCenters();
+  const { requests } = useHelpRequests();
+
+  console.log(centers);
+
+  const handleSubmitCenter = (center: EmergencyEntity) => {
+    publishCenter(center);
     setFormOpen(false);
-  }, []);
+  };
 
   const toggleType = (type: EntityType) => {
     setVisibleTypes((prev) => {
@@ -67,8 +72,8 @@ export default function HomePage() {
   );
 
   const requestCount = useMemo(
-    () => SAMPLE_REQUESTS.filter((r) => visibleTypes.has(r.type)).length,
-    [visibleTypes],
+    () => requests.filter((r) => visibleTypes.has(r.type)).length,
+    [requests, visibleTypes],
   );
 
   return (
@@ -107,7 +112,7 @@ export default function HomePage() {
         <div className="flex-1 relative">
           <MapView
             centers={centers}
-            requests={SAMPLE_REQUESTS}
+            requests={requests}
             visibleTypes={visibleTypes}
             onMarkerSelect={(center: EmergencyEntity) =>
               setSelectedCenter(center)
