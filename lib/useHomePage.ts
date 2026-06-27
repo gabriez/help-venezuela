@@ -46,15 +46,17 @@ export function useHomePage() {
 	const selectedCenter = useMemo(
 		() =>
 			selectedCenterId
-				? centers.find((c) => c.id === selectedCenterId) ?? null
+				? (centers.find((c) => c.id === selectedCenterId) ?? null)
 				: null,
 		[centers, selectedCenterId],
 	);
-	const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+	const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
+		null,
+	);
 	const selectedRequest = useMemo(
 		() =>
 			selectedRequestId
-				? requests.find((r) => r.id === selectedRequestId) ?? null
+				? (requests.find((r) => r.id === selectedRequestId) ?? null)
 				: null,
 		[requests, selectedRequestId],
 	);
@@ -96,6 +98,27 @@ export function useHomePage() {
 		[],
 	);
 
+	// ── SupplyList center select (opens sheet + focuses map) ──
+	const [focusCenterId, setFocusCenterId] = useState<string | null>(null);
+	const focusCoords = useMemo(
+		() =>
+			focusCenterId
+				? (() => {
+						const c = centers.find((c) => c.id === focusCenterId);
+						return c ? { lat: c.lat, lng: c.lng } : null;
+					})()
+				: null,
+		[centers, focusCenterId],
+	);
+
+	const handleSupplyListCenterSelect = useCallback(
+		(center: EmergencyEntity) => {
+			setSelectedCenterId(center.id);
+			setFocusCenterId(center.id);
+		},
+		[],
+	);
+
 	// ── Computed ─────────────────────────────────────────────────
 	const [now, setNow] = useState(Date.now);
 
@@ -130,7 +153,10 @@ export function useHomePage() {
 		selectedRequest,
 		handleMarkerSelect,
 		handleRequestSelect,
-		closeSheet: () => setSelectedCenterId(null),
+		closeSheet: () => {
+			setSelectedCenterId(null);
+			setFocusCenterId(null);
+		},
 		closeRequestSheet: () => setSelectedRequestId(null),
 		formOpen,
 		setFormOpen,
@@ -142,6 +168,8 @@ export function useHomePage() {
 		handleUpdateResources,
 		handleSubmitRequest,
 		addReport,
+		focusCoords,
+		handleSupplyListCenterSelect,
 		centerCount,
 		requestCount: activeRequests.length,
 	};

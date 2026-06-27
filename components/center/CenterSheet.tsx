@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { X, Phone, MapPin, Clock, PackagePlus, AlertTriangle } from "lucide-react";
+import {
+	X,
+	Phone,
+	MapPin,
+	Clock,
+	PackagePlus,
+	AlertTriangle,
+} from "lucide-react";
 import { useApp } from "@/lib/AppContext";
 import { ENTITY_CONFIGS } from "@/lib/constants";
 import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
@@ -46,16 +53,16 @@ const STATUS_BADGE: Record<
 };
 
 export default function CenterSheet({
-center,
-onClose,
-onUpdateResources,
+	center,
+	onClose,
+	onUpdateResources,
 }: CenterSheetProps) {
-const { addReport } = useApp();
-const [resourceModalOpen, setResourceModalOpen] = useState(false);
-const [showReport, setShowReport] = useState(false);
-const [reportReason, setReportReason] = useState<string | null>(null);
-const [customReason, setCustomReason] = useState("");
-const [reportDone, setReportDone] = useState(false);
+	const { addReport } = useApp();
+	const [resourceModalOpen, setResourceModalOpen] = useState(false);
+	const [showReport, setShowReport] = useState(false);
+	const [reportReason, setReportReason] = useState<string | null>(null);
+	const [customReason, setCustomReason] = useState("");
+	const [reportDone, setReportDone] = useState(false);
 
 	const config = ENTITY_CONFIGS[center.type];
 	const isHospital = center.type === "hospital";
@@ -235,6 +242,7 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 												{res.quantity && (
 													<span className="block text-xs text-tertiary mt-0.5 font-semibold">
 														{res.quantity}
+														{res.unit ? ` ${res.unit}` : ""}
 													</span>
 												)}
 												<span className="block text-xs text-on-surface-variant mt-0.5">
@@ -358,9 +366,7 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 										<button
 											onClick={() => {
 												const reason =
-													reportReason === "Otro"
-														? customReason
-														: reportReason;
+													reportReason === "Otro" ? customReason : reportReason;
 												if (!reason?.trim()) return;
 												addReport(
 													"center",
@@ -372,8 +378,7 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 											}}
 											disabled={
 												!reportReason ||
-												(reportReason === "Otro" &&
-													!customReason.trim())
+												(reportReason === "Otro" && !customReason.trim())
 											}
 											className="flex-1 h-12 rounded-lg bg-error text-on-error font-semibold text-sm hover:bg-error/90 disabled:opacity-50"
 										>

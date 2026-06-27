@@ -13,6 +13,7 @@ interface MapViewProps {
 	requests: HelpRequest[];
 	visibleTypes: Set<EntityType>;
 	reports: ReportEntry[];
+	focusCoords?: { lat: number; lng: number } | null;
 	onMarkerSelect?: (center: EmergencyEntity) => void;
 	onRequestSelect?: (request: HelpRequest) => void;
 }
@@ -150,6 +151,7 @@ centers,
 requests,
 visibleTypes,
 reports,
+focusCoords,
 onMarkerSelect,
 onRequestSelect,
 }: MapViewProps) {
@@ -197,7 +199,14 @@ onRequestSelect,
 		for (const req of requests) {
 			addRequestMarker(req, markers, visibleTypes, reports, onRequestSelect);
 		}
-	}, [centers, requests, visibleTypes, reports]);
+	}, [centers, requests, visibleTypes, reports, onMarkerSelect, onRequestSelect]);
+
+	// Fly to coordinates when focusCoords changes
+	useEffect(() => {
+		const map = mapRef.current;
+		if (!map || !focusCoords) return;
+		map.flyTo([focusCoords.lat, focusCoords.lng], 14, { duration: 0.8 });
+	}, [focusCoords]);
 
 	return <div ref={containerRef} className="absolute inset-0 z-1" />;
 }

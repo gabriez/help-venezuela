@@ -50,19 +50,25 @@ export default function ResourceModal({
 }: ResourceModalProps) {
 	const [name, setName] = useState("");
 	const [quantity, setQuantity] = useState("");
+	const [unit, setUnit] = useState("und");
+	const [customUnit, setCustomUnit] = useState("");
 	const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
 		null,
 	);
+
+	const UNIT_OPTIONS = ["ml", "und", "cj", "bto", "kg", "grs"];
 
 	const handleAdd = useCallback(() => {
 		const trimmed = name.trim();
 		if (!trimmed) return;
 
 		const qty = quantity.trim() || undefined;
+		const unitVal = unit === "otro" ? customUnit.trim() || undefined : unit;
 
 		const newRes: ResourceItem = {
 			name: trimmed,
 			...(qty ? { quantity: qty } : {}),
+			...(unitVal ? { unit: unitVal } : {}),
 			status: "needed",
 			timestamp: new Date().toISOString(),
 			...(coords ? { lat: coords.lat, lng: coords.lng } : {}),
@@ -70,8 +76,11 @@ export default function ResourceModal({
 
 		onAdd(newRes);
 		setName("");
+		setQuantity("");
+		setUnit("und");
+		setCustomUnit("");
 		setCoords(null);
-	}, [name, coords, onAdd]);
+	}, [name, quantity, unit, customUnit, coords, onAdd]);
 
 	if (!open) return null;
 
@@ -122,14 +131,38 @@ export default function ResourceModal({
 								}}
 							/>
 
-							<input
-								type="text"
-								inputMode="numeric"
-								value={quantity}
-								onChange={(e) => setQuantity(e.target.value)}
-								placeholder="Cantidad (ej: 50, 200 litros, 10 cajas)"
-								className="w-full h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
-							/>
+							<div className="flex gap-2">
+								<input
+									type="number"
+									min="1"
+									value={quantity}
+									onChange={(e) => setQuantity(e.target.value)}
+									placeholder="Cantidad"
+									className="w-28 h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+								/>
+								<select
+									value={unit}
+									onChange={(e) => setUnit(e.target.value)}
+									className="flex-1 h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+								>
+									{UNIT_OPTIONS.map((u) => (
+										<option key={u} value={u}>
+											{u}
+										</option>
+									))}
+									<option value="otro">Otro</option>
+								</select>
+							</div>
+
+							{unit === "otro" && (
+								<input
+									type="text"
+									value={customUnit}
+									onChange={(e) => setCustomUnit(e.target.value)}
+									placeholder="Ej: litros, paquetes, raciones..."
+									className="w-full h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+								/>
+							)}
 
 							{/* Optional location picker */}
 							<details className="group">
@@ -183,6 +216,7 @@ export default function ResourceModal({
 														{item.quantity && (
 															<span className="block text-xs text-on-surface-variant mt-0.5">
 																{item.quantity}
+																{item.unit ? ` ${item.unit}` : ""}
 															</span>
 														)}
 														<span className="flex items-center gap-1 text-xs text-on-surface-variant mt-0.5">

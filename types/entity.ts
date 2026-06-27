@@ -36,11 +36,15 @@ export interface HelpRequest {
 export interface ResourceItem {
 	name: string;
 	quantity?: string;
+	unit?: string;
 	status: "needed" | "covered" | "unconfirmed";
 	timestamp: string;
 	lat?: number;
 	lng?: number;
 }
+
+export const UNIT_OPTIONS = ["ml", "und", "cj", "bto", "kg", "grs"] as const;
+export type UnitOption = (typeof UNIT_OPTIONS)[number];
 
 export interface SupplySummary {
 	label: string;

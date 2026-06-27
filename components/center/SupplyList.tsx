@@ -11,6 +11,7 @@ interface SupplyListProps {
 	open: boolean;
 	centers: EmergencyEntity[];
 	onClose: () => void;
+	onCenterSelect?: (center: EmergencyEntity) => void;
 }
 
 // resolveStatus and timeAgo moved to lib/resources.ts
@@ -60,6 +61,7 @@ export default function SupplyList({
 	open,
 	centers,
 	onClose,
+	onCenterSelect,
 }: SupplyListProps) {
 	const [filter, setFilter] = useState<FilterType>("all");
 	const [searchQuery, setSearchQuery] = useState("");
@@ -183,9 +185,12 @@ flex flex-col
 											/>
 											{config.label}
 										</span>
-										<span className="font-sans text-sm font-semibold text-on-surface truncate">
+										<button
+											onClick={() => onCenterSelect?.(center)}
+											className="font-sans text-sm font-semibold text-on-surface truncate hover:text-primary text-left"
+										>
 											{center.name}
-										</span>
+										</button>
 									</div>
 
 									{/* Resources */}
@@ -202,6 +207,12 @@ flex flex-col
 														<span className="block text-on-surface truncate">
 															{res.name}
 														</span>
+														{res.quantity && (
+															<span className="block text-xs text-tertiary mt-0.5 font-semibold">
+																{res.quantity}
+																{res.unit ? ` ${res.unit}` : ""}
+															</span>
+														)}
 														<span className="flex items-center gap-1 text-xs text-on-surface-variant mt-0.5">
 															<Clock size={11} />
 															{resourceTimeAgo(res.timestamp)}

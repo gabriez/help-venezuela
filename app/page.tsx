@@ -38,6 +38,8 @@ export default function HomePage() {
     handleRequestSelect,
     closeSheet,
     closeRequestSheet,
+    focusCoords,
+    handleSupplyListCenterSelect,
     formOpen,
     setFormOpen,
     helpRequestFormOpen,
@@ -82,14 +84,15 @@ export default function HomePage() {
         )}
 
         <div className="flex-1 relative">
-          <MapView
-            centers={centers}
-            requests={requests}
-            visibleTypes={visibleTypes}
-            reports={reports}
-            onMarkerSelect={handleMarkerSelect}
-            onRequestSelect={handleRequestSelect}
-          />
+				<MapView
+				centers={centers}
+				requests={requests}
+				visibleTypes={visibleTypes}
+				reports={reports}
+				focusCoords={focusCoords}
+				onMarkerSelect={handleMarkerSelect}
+				onRequestSelect={handleRequestSelect}
+			/>
         </div>
       </div>
 
@@ -117,11 +120,12 @@ export default function HomePage() {
         onSubmit={handleSubmitRequest}
       />
 
-      <SupplyList
-        open={supplyListOpen}
-        centers={centers}
-        onClose={() => setSupplyListOpen(false)}
-      />
+			<SupplyList
+			open={supplyListOpen}
+			centers={centers}
+			onClose={() => setSupplyListOpen(false)}
+			onCenterSelect={handleSupplyListCenterSelect}
+			/>
 
       <BottomBar centerCount={centerCount} requestCount={requestCount} />
       <Fab
