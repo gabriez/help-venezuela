@@ -22,8 +22,6 @@ import {
 const REPORTS_CACHE = "reports";
 const LOG_CACHE = "admin_logs";
 
-
-
 // ─── Supabase mapping ──────────────────────────────────────────────
 function mapRowToReport(row: Record<string, unknown>): ReportEntry {
 	return {

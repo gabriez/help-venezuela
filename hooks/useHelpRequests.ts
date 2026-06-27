@@ -83,10 +83,14 @@ export function useHelpRequests() {
 		initialized.current = true;
 		setLoading(false);
 		fetchRequests();
+
+		// Retry queue + auto-refresh every 30s
 		const interval = setInterval(() => {
 			processQueue(retryProcessor);
 			setPendingCount(getPendingCount());
+			fetchRequests();
 		}, 30_000);
+
 		return () => clearInterval(interval);
 	}, [fetchRequests]);
 

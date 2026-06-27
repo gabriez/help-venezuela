@@ -100,10 +100,14 @@ export function useCenters() {
 		initialized.current = true;
 		setLoading(false);
 		fetchCenters();
+
+		// Retry queue + auto-refresh every 30s
 		const interval = setInterval(() => {
 			processQueue(retryProcessor);
 			setPendingCount(getPendingCount());
+			fetchCenters();
 		}, 30_000);
+
 		return () => clearInterval(interval);
 	}, [fetchCenters]);
 

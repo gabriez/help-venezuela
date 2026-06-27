@@ -57,5 +57,3 @@ export const ROUTES = {
 	admin: "/admin" as const,
 	adminLogin: "/admin/login" as const,
 } as const;
-
-

@@ -53,13 +53,16 @@ const STATUS_BADGE: Record<
 };
 
 export default function CenterSheet({
-	center,
-	onClose,
-	onUpdateResources,
+center,
+onClose,
+onUpdateResources,
 }: CenterSheetProps) {
-	const { addReport } = useApp();
-	const [resourceModalOpen, setResourceModalOpen] = useState(false);
-	const [showReport, setShowReport] = useState(false);
+const { addReport } = useApp();
+const [resourceModalOpen, setResourceModalOpen] = useState(false);
+const [resourceFilter, setResourceFilter] = useState<
+"all" | "covered" | "needed" | "unconfirmed"
+>("all");
+const [showReport, setShowReport] = useState(false);
 	const [reportReason, setReportReason] = useState<string | null>(null);
 	const [customReason, setCustomReason] = useState("");
 	const [reportDone, setReportDone] = useState(false);
@@ -91,7 +94,7 @@ export default function CenterSheet({
 		<>
 			{/* Backdrop */}
 			<div
-				className="fixed inset-0 z-[110] bg-black/50 md:bg-black/30"
+				className="fixed inset-0 z-[110] bg-black/30"
 				onClick={onClose}
 			/>
 
@@ -156,12 +159,16 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 						{center.phone && (
 							<div className="flex items-center gap-2">
 								<Phone size={16} className="shrink-0" />
-								<a
-									href={`tel:${center.phone}`}
-									className="text-primary font-bold text-base hover:underline"
+								<span
+									onClick={() => {
+										if (center.phone) {
+											window.location.href = `tel:${center.phone}`;
+										}
+									}}
+									className="text-primary font-bold text-base hover:underline cursor-pointer"
 								>
 									{center.phone}
-								</a>
+								</span>
 							</div>
 						)}
 						<div className="flex items-center gap-2">
@@ -205,62 +212,97 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 						</p>
 					)}
 
-					{/* Resources section */}
-					<div>
-						<div className="flex items-center justify-between mb-2">
-							<h3 className="font-heading text-headline-sm text-on-surface">
-								Recursos
-							</h3>
-							<button
-								onClick={() => setResourceModalOpen(true)}
-								className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-primary/15 text-primary text-sm font-semibold hover:bg-primary/25"
-							>
-								<PackagePlus size={16} />
-								Agregar
-							</button>
-						</div>
-
-						{resources.length === 0 ? (
-							<p className="text-sm text-on-surface-variant py-3">
-								No hay recursos registrados aún. Agregá el primero.
-							</p>
-						) : (
-							<div className="space-y-1.5">
-								{resources.map((res, i) => {
-									const displayStatus = resolveResourceStatus(res);
-									const badge = STATUS_BADGE[displayStatus];
-									return (
-										<button
-											key={i}
-											onClick={() => handleToggleResource(i)}
-											className="w-full text-left flex items-center justify-between px-3 py-2.5 rounded-md bg-surface-container text-sm hover:bg-surface-container-high transition-none"
-										>
-											<div className="min-w-0">
-												<span className="block text-on-surface truncate">
-													{res.name}
-												</span>
-												{res.quantity && (
-													<span className="block text-xs text-tertiary mt-0.5 font-semibold">
-														{res.quantity}
-														{res.unit ? ` ${res.unit}` : ""}
-													</span>
-												)}
-												<span className="block text-xs text-on-surface-variant mt-0.5">
-													{resourceTimeAgo(res.timestamp)}
-												</span>
-											</div>
-											<span
-												className={`shrink-0 flex items-center gap-1 ml-3 text-xs font-semibold ${badge.className}`}
-											>
-												<span>{badge.icon}</span>
-												{badge.label}
-											</span>
-										</button>
-									);
-								})}
+						{/* Resources section */}
+						<div>
+							<div className="flex items-center justify-between mb-2">
+								<h3 className="font-heading text-headline-sm text-on-surface">
+									Recursos
+								</h3>
+								<button
+									onClick={() => setResourceModalOpen(true)}
+									className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-primary/15 text-primary text-sm font-semibold hover:bg-primary/25"
+								>
+									<PackagePlus size={16} />
+									Agregar
+								</button>
 							</div>
-						)}
-					</div>
+
+							{resources.length === 0 ? (
+								<p className="text-sm text-on-surface-variant py-3">
+									No hay recursos registrados aún. Agregá el primero.
+								</p>
+							) : (
+								<>
+									{/* Resource filter chips */}
+									<div className="flex items-center gap-1.5 mb-3">
+										{([
+											{ key: "all", label: "Todos" },
+											{ key: "covered", label: "Cubiertos" },
+											{ key: "needed", label: "Necesarios" },
+										] as const).map((f) => (
+											<button
+												key={f.key}
+												onClick={() =>
+													setResourceFilter(
+														f.key as typeof resourceFilter,
+													)
+												}
+												className={`text-xs font-semibold px-2.5 py-1 rounded-full transition-none ${
+													resourceFilter === f.key
+														? "bg-primary text-on-primary"
+														: "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
+												}`}
+											>
+												{f.label}
+											</button>
+										))}
+									</div>
+
+									<div className="space-y-1.5">
+										{resources
+											.filter((res) => {
+												const s = resolveResourceStatus(res);
+												return (
+													resourceFilter === "all" ||
+													resourceFilter === s
+												);
+											})
+											.map((res, i) => {
+												const displayStatus = resolveResourceStatus(res);
+												const badge = STATUS_BADGE[displayStatus];
+												return (
+													<button
+														key={i}
+														onClick={() => handleToggleResource(i)}
+														className="w-full text-left flex items-center justify-between px-3 py-2.5 rounded-md bg-surface-container text-sm hover:bg-surface-container-high transition-none"
+													>
+														<div className="min-w-0">
+															<span className="block text-on-surface truncate">
+																{res.name}
+															</span>
+															{res.quantity && (
+																<span className="block text-xs text-tertiary mt-0.5 font-semibold">
+																	{res.quantity}
+																	{res.unit ? ` ${res.unit}` : ""}
+																</span>
+															)}
+															<span className="block text-xs text-on-surface-variant mt-0.5">
+																{resourceTimeAgo(res.timestamp)}
+															</span>
+														</div>
+														<span
+															className={`shrink-0 flex items-center gap-1 ml-3 text-xs font-semibold ${badge.className}`}
+														>
+															<span>{badge.icon}</span>
+															{badge.label}
+														</span>
+													</button>
+												);
+											})}
+									</div>
+								</>
+							)}
+						</div>
 				</div>
 
 				{/* Footer actions */}
