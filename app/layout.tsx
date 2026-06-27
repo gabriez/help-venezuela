@@ -1,33 +1,33 @@
-import type { Metadata, Viewport } from 'next';
-import { Inter, Sora, JetBrains_Mono } from 'next/font/google';
-import './globals.css';
+import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono, Sora } from "next/font/google";
+import "./globals.css";
 
 const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin'],
-  display: 'swap',
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 const sora = Sora({
-  variable: '--font-sora',
-  subsets: ['latin'],
-  display: 'swap',
+  variable: "--font-sora",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-jetbrains-mono',
-  subsets: ['latin'],
-  display: 'swap',
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: 'Refugios y Ayuda Ven',
+  title: "Refugios y Ayuda Ven",
   description:
-    'Red de emergencia ciudadana para Venezuela — mapa localizador de refugios, hospitales, centros de acopio y solicitudes de ayuda.',
+    "Red de emergencia ciudadana para Venezuela — mapa localizador de refugios, hospitales, centros de acopio y solicitudes de ayuda.",
 };
 
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
   maximumScale: 1,
 };
@@ -43,7 +43,7 @@ export default function RootLayout({
       data-scroll-behavior="auto"
       className={`${inter.variable} ${sora.variable} ${jetbrainsMono.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full relative flex flex-col">{children}</body>
     </html>
   );
 }
