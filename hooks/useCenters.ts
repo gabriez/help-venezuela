@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SAMPLE_CENTERS } from "@/lib/constants";
 import { getCacheItem, setCacheItem } from "@/lib/db/cache";
 import {
   enqueueRetry,
@@ -9,6 +8,7 @@ import {
   processQueue,
   type RetryEntry,
 } from "@/lib/db/retry-queue";
+
 import { supabase } from "@/lib/supabase/browser";
 import type { EmergencyEntity, ResourceItem } from "@/types/entity";
 
@@ -72,7 +72,7 @@ async function retryProcessor(entry: RetryEntry): Promise<boolean> {
 
 export function useCenters() {
   const [centers, setCenters] = useState<EmergencyEntity[]>(() => {
-    return getCacheItem<EmergencyEntity[]>(CACHE_KEY) ?? SAMPLE_CENTERS;
+    return getCacheItem<EmergencyEntity[]>(CACHE_KEY) ?? [];
   });
   const [loading, setLoading] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
@@ -101,10 +101,14 @@ export function useCenters() {
     initialized.current = true;
     setLoading(false);
     fetchCenters();
+
+    // Retry queue + auto-refresh every 30s
     const interval = setInterval(() => {
       processQueue(retryProcessor);
       setPendingCount(getPendingCount());
+      fetchCenters();
     }, 30_000);
+
     return () => clearInterval(interval);
   }, [fetchCenters]);
 

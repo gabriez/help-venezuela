@@ -43,13 +43,6 @@ type FilterType =
 	| EntityType.Hospital
 	| EntityType.Acopio;
 
-const FILTERS: { key: FilterType; label: string }[] = [
-	{ key: "all", label: "Todos" },
-	{ key: EntityType.Hospital, label: "Hospital" },
-	{ key: EntityType.Acopio, label: "Acopio" },
-	{ key: EntityType.Shelter, label: "Refugio" },
-];
-
 const FILTER_ICONS: Record<FilterType, React.ReactNode> = {
 	all: null,
 	[EntityType.Hospital]: <Hospital size={14} />,
@@ -64,7 +57,27 @@ export default function SupplyList({
 	onCenterSelect,
 }: SupplyListProps) {
 	const [filter, setFilter] = useState<FilterType>("all");
+	const [resourceFilter, setResourceFilter] = useState<
+		"all" | "covered" | "needed"
+	>("all");
 	const [searchQuery, setSearchQuery] = useState("");
+
+	// Dynamic filter types from actual data
+	const dynamicFilters = useMemo(() => {
+		const types = new Set(centers.map((c) => c.type as FilterType));
+		return [
+			{ key: "all" as const, label: "Todos" },
+			...(
+				[
+					[EntityType.Hospital, "Hospital"],
+					[EntityType.Acopio, "Acopio"],
+					[EntityType.Shelter, "Refugio"],
+				] as const
+			)
+				.filter(([type]) => types.has(type))
+				.map(([type, label]) => ({ key: type, label })),
+		];
+	}, [centers]);
 
 	const filtered = useMemo(() => {
 		const q = searchQuery.toLowerCase().trim();
@@ -139,9 +152,9 @@ flex flex-col
 					</div>
 				</div>
 
-				{/* Filter chips */}
+				{/* Filter chips — dynamic from data */}
 				<div className="flex items-center gap-2 px-4 py-3 border-b border-outline-variant overflow-x-auto shrink-0">
-					{FILTERS.map((f) => (
+					{dynamicFilters.map((f) => (
 						<button
 							key={f.key}
 							onClick={() => setFilter(f.key)}
@@ -193,41 +206,69 @@ flex flex-col
 										</button>
 									</div>
 
+									{/* Resource filter chips */}
+									<div className="flex items-center gap-1.5 mb-2">
+										{(
+											[
+												{ key: "all" as const, label: "Todo" },
+												{ key: "covered" as const, label: "Cubierto" },
+												{ key: "needed" as const, label: "Necesario" },
+											] as const
+										).map((f) => (
+											<button
+												key={f.key}
+												onClick={() => setResourceFilter(f.key)}
+												className={`text-xs font-semibold px-2 py-0.5 rounded-full transition-none ${
+													resourceFilter === f.key
+														? "bg-primary text-on-primary"
+														: "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"
+												}`}
+											>
+												{f.label}
+											</button>
+										))}
+									</div>
+
 									{/* Resources */}
 									<div className="space-y-1">
-										{resources.map((res, i) => {
-											const displayStatus = resolveResourceStatus(res);
-											const badge = STATUS_BADGE[displayStatus];
-											return (
-												<button
-													key={i}
-													onClick={() => onCenterSelect?.(center)}
-													className="w-full text-left flex items-center justify-between px-3 py-2 rounded-md bg-surface-container text-sm hover:bg-surface-container-high transition-none"
-												>
-													<div className="min-w-0">
-														<span className="block text-on-surface truncate">
-															{res.name}
-														</span>
-														{res.quantity && (
-															<span className="block text-xs text-tertiary mt-0.5 font-semibold">
-																{res.quantity}
-																{res.unit ? ` ${res.unit}` : ""}
-															</span>
-														)}
-														<span className="flex items-center gap-1 text-xs text-on-surface-variant mt-0.5">
-															<Clock size={11} />
-															{resourceTimeAgo(res.timestamp)}
-														</span>
-													</div>
-													<span
-														className={`shrink-0 flex items-center gap-1 ml-3 text-xs font-semibold ${badge.className}`}
+										{resources
+											.filter((res) => {
+												const s = resolveResourceStatus(res);
+												return resourceFilter === "all" || resourceFilter === s;
+											})
+											.map((res, i) => {
+												const displayStatus = resolveResourceStatus(res);
+												const badge = STATUS_BADGE[displayStatus];
+												return (
+													<button
+														key={i}
+														onClick={() => onCenterSelect?.(center)}
+														className="w-full text-left flex items-center justify-between px-3 py-2 rounded-md bg-surface-container text-sm hover:bg-surface-container-high transition-none"
 													>
-														<span>{badge.icon}</span>
-														{badge.label}
-													</span>
-												</button>
-											);
-										})}
+														<div className="min-w-0">
+															<span className="block text-on-surface truncate">
+																{res.name}
+															</span>
+															{res.quantity && (
+																<span className="block text-xs text-tertiary mt-0.5 font-semibold">
+																	{res.quantity}
+																	{res.unit ? ` ${res.unit}` : ""}
+																</span>
+															)}
+															<span className="flex items-center gap-1 text-xs text-on-surface-variant mt-0.5">
+																<Clock size={11} />
+																{resourceTimeAgo(res.timestamp)}
+															</span>
+														</div>
+														<span
+															className={`shrink-0 flex items-center gap-1 ml-3 text-xs font-semibold ${badge.className}`}
+														>
+															<span>{badge.icon}</span>
+															{badge.label}
+														</span>
+													</button>
+												);
+											})}
 									</div>
 								</div>
 							);

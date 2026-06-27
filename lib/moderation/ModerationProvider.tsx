@@ -22,47 +22,6 @@ import {
 const REPORTS_CACHE = "reports";
 const LOG_CACHE = "admin_logs";
 
-// ─── Mock data (seed) ──────────────────────────────────────────────
-const MOCK_REPORTS: ReportEntry[] = [
-	{
-		id: "rpt-001",
-		targetType: "center",
-		targetId: "ctr-001",
-		targetName: "Refugio San José",
-		reason: "Dirección incorrecta, el refugio ya no está operativo",
-		reportedAt: "2026-06-26T18:30:00Z",
-		status: "pending",
-	},
-	{
-		id: "rpt-002",
-		targetType: "request",
-		targetId: "req-001",
-		targetName: "Familia atrapada en edificio colapsado",
-		reason: "Esta solicitud ya fue resuelta por otro equipo",
-		reportedAt: "2026-06-26T20:15:00Z",
-		status: "pending",
-	},
-	{
-		id: "rpt-003",
-		targetType: "center",
-		targetId: "ctr-003",
-		targetName: "Hospital Militar",
-		reason: "Número de teléfono desactualizado",
-		reportedAt: "2026-06-27T08:00:00Z",
-		status: "pending",
-	},
-];
-
-const MOCK_LOG: LogEntry[] = [
-	{
-		id: "log-001",
-		timestamp: "2026-06-27T10:00:00Z",
-		user: "admin",
-		action: "Inicio de sesión",
-		description: "admin inició sesión en el panel de moderación",
-	},
-];
-
 // ─── Supabase mapping ──────────────────────────────────────────────
 function mapRowToReport(row: Record<string, unknown>): ReportEntry {
 	return {
@@ -154,10 +113,10 @@ const ModerationContext = createContext<ModerationContextValue | null>(null);
 
 export function ModerationProvider({ children }: { children: ReactNode }) {
 	const [reports, setReports] = useState<ReportEntry[]>(() => {
-		return getCacheItem<ReportEntry[]>(REPORTS_CACHE) ?? MOCK_REPORTS;
+		return getCacheItem<ReportEntry[]>(REPORTS_CACHE) ?? [];
 	});
 	const [log, setLog] = useState<LogEntry[]>(() => {
-		return getCacheItem<LogEntry[]>(LOG_CACHE) ?? MOCK_LOG;
+		return getCacheItem<LogEntry[]>(LOG_CACHE) ?? [];
 	});
 	const initialized = useRef(false);
 

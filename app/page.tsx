@@ -73,6 +73,8 @@ export default function HomePage() {
 						visibleTypes={visibleTypes}
 						onToggle={toggleType}
 						onClose={() => setSidebarOpen(false)}
+						centers={centers}
+						requests={requests}
 					/>
 				</aside>
 

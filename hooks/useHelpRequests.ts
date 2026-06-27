@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SAMPLE_REQUESTS } from "@/lib/constants";
 import { getCacheItem, setCacheItem } from "@/lib/db/cache";
 import {
   enqueueRetry,
@@ -54,7 +53,7 @@ async function retryProcessor(entry: RetryEntry): Promise<boolean> {
 
 export function useHelpRequests() {
   const [requests, setRequests] = useState<HelpRequest[]>(() => {
-    return getCacheItem<HelpRequest[]>(CACHE_KEY) ?? SAMPLE_REQUESTS;
+    return getCacheItem<HelpRequest[]>(CACHE_KEY) ?? [];
   });
   const [loading, setLoading] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
@@ -84,10 +83,14 @@ export function useHelpRequests() {
     initialized.current = true;
     setLoading(false);
     fetchRequests();
+
+    // Retry queue + auto-refresh every 30s
     const interval = setInterval(() => {
       processQueue(retryProcessor);
       setPendingCount(getPendingCount());
+      fetchRequests();
     }, 30_000);
+
     return () => clearInterval(interval);
   }, [fetchRequests]);
 
