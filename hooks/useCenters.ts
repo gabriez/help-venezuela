@@ -10,7 +10,6 @@ import {
 	processQueue,
 	type RetryEntry,
 } from "@/lib/db/retry-queue";
-import { SAMPLE_CENTERS } from "@/lib/constants";
 
 const CACHE_KEY = "centers";
 
@@ -72,7 +71,7 @@ async function retryProcessor(entry: RetryEntry): Promise<boolean> {
 
 export function useCenters() {
 	const [centers, setCenters] = useState<EmergencyEntity[]>(() => {
-		return getCacheItem<EmergencyEntity[]>(CACHE_KEY) ?? SAMPLE_CENTERS;
+		return getCacheItem<EmergencyEntity[]>(CACHE_KEY) ?? [];
 	});
 	const [loading, setLoading] = useState(true);
 	const [pendingCount, setPendingCount] = useState(0);

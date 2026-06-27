@@ -90,7 +90,7 @@ const MiniMap = forwardRef<
 	return (
 		<div
 			className="relative w-full rounded-lg overflow-hidden"
-			style={{ height: 220 }}
+			style={{ height: 180 }}
 		>
 			{/* Leaflet container */}
 			<div ref={containerRef} className="w-full h-full" />
@@ -218,9 +218,9 @@ export default function LocationPicker({
 			<button
 				type="button"
 				onClick={handleUsePointer}
-				className="flex items-center justify-center gap-2 w-full h-12 rounded-lg bg-secondary text-on-secondary font-semibold text-sm hover:bg-secondary/90"
+				className="flex items-center justify-center gap-2 w-full h-10 md:h-12 rounded-lg bg-secondary text-on-secondary font-semibold text-sm hover:bg-secondary/90"
 			>
-				<Target size={18} />
+				<Target size={16} />
 				Tomar ubicación del puntero
 			</button>
 
@@ -229,9 +229,9 @@ export default function LocationPicker({
 				type="button"
 				onClick={handleGetCurrentLocation}
 				disabled={gettingLocation}
-				className="flex items-center justify-center gap-2 w-full h-12 rounded-lg bg-primary text-on-primary font-semibold text-sm hover:bg-primary/90 disabled:opacity-50"
+				className="flex items-center justify-center gap-2 w-full h-10 md:h-12 rounded-lg bg-primary text-on-primary font-semibold text-sm hover:bg-primary/90 disabled:opacity-50"
 			>
-				<Crosshair size={18} />
+				<Crosshair size={16} />
 				{gettingLocation ? "Obteniendo ubicación..." : "Usar mi ubicación"}
 			</button>
 

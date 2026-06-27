@@ -116,9 +116,9 @@ export default function CenterForm({
 			/>
 
 			{/* Modal */}
-			<div className="fixed inset-x-0 bottom-0 md:inset-y-0 md:right-0 z-[90] md:w-[480px] max-h-[95vh] md:max-h-full bg-surface-container-low border-t md:border-l border-outline-variant rounded-t-2xl md:rounded-none flex flex-col overflow-hidden">
+			<div className="fixed inset-0 md:inset-y-0 md:right-0 z-[90] md:w-[480px] bg-surface-container-low md:border-l border-outline-variant flex flex-col overflow-hidden">
 				{/* Header */}
-				<div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant shrink-0">
+				<div className="flex items-center justify-between px-3 py-2.5 md:px-4 md:py-3 border-b border-outline-variant shrink-0 min-h-0">
 					<h2 className="font-heading text-headline-sm text-on-surface">
 						Nuevo centro
 					</h2>
@@ -132,7 +132,7 @@ export default function CenterForm({
 				</div>
 
 				{/* Scrollable form body */}
-				<div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+				<div className="flex-1 overflow-y-auto px-3 py-3 md:px-4 md:py-4 space-y-3 md:space-y-5">
 					{/* Name */}
 					<div>
 						<label className="block font-sans text-sm font-semibold text-on-surface mb-1.5">
@@ -143,7 +143,7 @@ export default function CenterForm({
 							value={form.name}
 							onChange={(e) => updateField("name", e.target.value)}
 							placeholder="Ej: Refugio San Cristóbal"
-							className="w-full h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+							className="w-full h-10 md:h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
 						/>
 						{errors.name && (
 							<p className="mt-1 text-xs text-error">{errors.name}</p>
@@ -183,7 +183,7 @@ export default function CenterForm({
 							value={form.address}
 							onChange={(e) => updateField("address", e.target.value)}
 							placeholder="Ej: Calle 5, Urb. Santa Rosa"
-							className="w-full h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+							className="w-full h-10 md:h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
 						/>
 						{errors.address && (
 							<p className="mt-1 text-xs text-error">{errors.address}</p>
@@ -200,7 +200,7 @@ export default function CenterForm({
 							value={form.phone}
 							onChange={(e) => updateField("phone", e.target.value)}
 							placeholder="Ej: +58-212-555-0101"
-							className="w-full h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+							className="w-full h-10 md:h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
 						/>
 						{errors.phone && (
 							<p className="mt-1 text-xs text-error">{errors.phone}</p>
@@ -219,23 +219,23 @@ export default function CenterForm({
 							value={form.description}
 							onChange={(e) => updateField("description", e.target.value)}
 							placeholder="Ej: Refugio habilitado en iglesia local. Capacidad: 80 personas."
-							rows={3}
+							rows={2}
 							className="w-full px-3 py-2.5 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base resize-none"
 						/>
 					</div>
 				</div>
 
 				{/* Footer actions */}
-				<div className="flex items-center gap-3 px-4 py-3 border-t border-outline-variant shrink-0">
+				<div className="flex items-center gap-3 px-3 py-2.5 md:px-4 md:py-3 border-t border-outline-variant shrink-0">
 					<button
 						onClick={handleCancel}
-						className="flex-1 h-12 rounded-lg border-2 border-outline-variant text-on-surface font-semibold text-sm hover:bg-surface-container"
+						className="flex-1 h-10 md:h-12 rounded-lg border-2 border-outline-variant text-on-surface font-semibold text-sm hover:bg-surface-container"
 					>
 						Cancelar
 					</button>
 					<button
 						onClick={handleSubmit}
-						className="flex-1 h-12 rounded-lg bg-primary text-on-primary font-semibold text-sm hover:bg-primary/90"
+						className="flex-1 h-10 md:h-12 rounded-lg bg-primary text-on-primary font-semibold text-sm hover:bg-primary/90"
 					>
 						Publicar centro
 					</button>
