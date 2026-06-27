@@ -1,7 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import AuthGuard from "@/components/admin/AuthGuard";
-import AdminLayout from "@/components/admin/AdminLayout";
+
+const AdminLayout = dynamic(
+  () => import("@/components/admin/AdminLayout"),
+  { ssr: false },
+);
 
 export default function AdminPage() {
   return (
