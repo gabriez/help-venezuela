@@ -1,44 +1,46 @@
 export enum EntityType {
-  Shelter = 'shelter',
-  Hospital = 'hospital',
-  Acopio = 'acopio',
-  Rescue = 'rescue',
-  Food = 'food',
-  Water = 'water',
-  Meds = 'meds',
+	Shelter = "shelter",
+	Hospital = "hospital",
+	Acopio = "acopio",
+	Rescue = "rescue",
+	Food = "food",
+	Water = "water",
+	Meds = "meds",
 }
 
 export interface EmergencyEntity {
-  id: string
-  type: EntityType
-  name: string
-  lat: number
-  lng: number
-  phone?: string
-  address?: string
-  description?: string
-  timestamp: string
-  resources?: ResourceItem[]
+	id: string;
+	type: EntityType;
+	name: string;
+	lat: number;
+	lng: number;
+	phone?: string;
+	address?: string;
+	description?: string;
+	timestamp: string;
+	resources?: ResourceItem[];
+	injuredCount?: number;
+	availableBeds?: number;
 }
 
 export interface HelpRequest {
-  id: string
-  type: EntityType
-  title: string
-  description: string
-  lat: number
-  lng: number
-  timestamp: string
+	id: string;
+	type: EntityType;
+	title: string;
+	description: string;
+	lat: number;
+	lng: number;
+	timestamp: string;
 }
 
 export interface ResourceItem {
-  name: string
-  status: 'needed' | 'covered' | 'unconfirmed'
-  timestamp: string
+	name: string;
+	status: "needed" | "covered" | "unconfirmed";
+	timestamp: string;
 }
 
 export interface SupplySummary {
-  label: string
-  count: number
-  icon: string
+	label: string;
+	count: number;
+	icon: string;
 }

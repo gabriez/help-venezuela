@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Header from "@/components/layout/Header";
 import BottomBar from "@/components/layout/BottomBar";
 import ResourceFilter from "@/components/filters/ResourceFilter";
 import Fab from "@/components/ui/FAB";
+import CenterSheet from "@/components/center/CenterSheet";
+import CenterForm from "@/components/center/CenterForm";
 import { EntityType } from "@/types";
+import type { EmergencyEntity } from "@/types";
 import { SAMPLE_CENTERS, SAMPLE_REQUESTS } from "@/lib/constants";
 
 const MapView = dynamic(() => import("@/components/map/MapView"), {
@@ -35,6 +38,16 @@ export default function HomePage() {
 		new Set(ALL_TYPES),
 	);
 	const [sidebarOpen, setSidebarOpen] = useState(false);
+	const [selectedCenter, setSelectedCenter] = useState<EmergencyEntity | null>(
+		null,
+	);
+	const [formOpen, setFormOpen] = useState(false);
+	const [centers, setCenters] = useState<EmergencyEntity[]>(SAMPLE_CENTERS);
+
+	const handleSubmitCenter = useCallback((center: EmergencyEntity) => {
+		setCenters((prev) => [...prev, center]);
+		setFormOpen(false);
+	}, []);
 
 	const toggleType = (type: EntityType) => {
 		setVisibleTypes((prev) => {
@@ -49,8 +62,8 @@ export default function HomePage() {
 	};
 
 	const centerCount = useMemo(
-		() => SAMPLE_CENTERS.filter((c) => visibleTypes.has(c.type)).length,
-		[visibleTypes],
+		() => centers.filter((c) => visibleTypes.has(c.type)).length,
+		[centers, visibleTypes],
 	);
 
 	const requestCount = useMemo(
@@ -93,15 +106,31 @@ export default function HomePage() {
 				{/* Map area */}
 				<div className="flex-1 relative">
 					<MapView
-						centers={SAMPLE_CENTERS}
+						centers={centers}
 						requests={SAMPLE_REQUESTS}
 						visibleTypes={visibleTypes}
+						onMarkerSelect={(center: EmergencyEntity) =>
+							setSelectedCenter(center)
+						}
 					/>
 				</div>
 			</div>
 
+			{selectedCenter && (
+				<CenterSheet
+					center={selectedCenter}
+					onClose={() => setSelectedCenter(null)}
+				/>
+			)}
+
+			<CenterForm
+				open={formOpen}
+				onClose={() => setFormOpen(false)}
+				onSubmit={handleSubmitCenter}
+			/>
+
 			<BottomBar centerCount={centerCount} requestCount={requestCount} />
-			<Fab />
+			<Fab onClick={() => setFormOpen(true)} />
 		</div>
 	);
 }
