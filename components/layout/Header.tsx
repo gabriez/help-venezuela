@@ -17,6 +17,7 @@ export default function Header({
 					onClick={onMenuToggle}
 					className="inline-flex items-center justify-center h-10 px-4 rounded-lg bg-surface-container text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high"
 					aria-label="Abrir panel de filtros"
+					data-tour="filters"
 				>
 					Filtros
 				</button>
@@ -47,6 +48,7 @@ export default function Header({
 						onClick={onSupplyListToggle}
 						className="inline-flex items-center justify-center h-10 px-4 rounded-lg bg-primary/15 text-primary text-sm font-semibold hover:bg-primary/25"
 						aria-label="Abrir lista de suministros"
+						data-tour="supplies"
 					>
 						Suministros
 					</button>

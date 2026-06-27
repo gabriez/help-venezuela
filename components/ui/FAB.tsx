@@ -61,6 +61,8 @@ export default function Fab({ onCenterClick, onRequestClick }: FabProps) {
 					open ? "rotate-45" : ""
 				}`}
 				aria-label={open ? "Cerrar menú" : "Abrir menú de reporte"}
+				data-tour="fab"
+				id="tour-fab"
 			>
 				<Plus size={24} strokeWidth={2.5} />
 			</button>
