@@ -108,6 +108,7 @@ export function useHomePage() {
 		(center: EmergencyEntity) => {
 			setSelectedCenterId(center.id);
 			setFocusCoords({ lat: center.lat, lng: center.lng });
+			setSupplyListOpen(false);
 		},
 		[],
 	);
