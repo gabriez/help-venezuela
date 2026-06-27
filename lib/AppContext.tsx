@@ -1,55 +1,56 @@
 "use client";
 
 import {
-	createContext,
-	useContext,
-	useState,
-	useCallback,
-	type ReactNode,
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  type ReactNode,
 } from "react";
 import type { EmergencyEntity, HelpRequest, ResourceItem } from "@/types";
 import type { ReportEntry, LogEntry } from "@/types/admin";
-import { SAMPLE_CENTERS, SAMPLE_REQUESTS } from "@/lib/constants";
+import { useCenters } from "@/hooks/useCenters";
+import { useHelpRequests } from "@/hooks/useHelpRequests";
 
 // ─── Mock reports ───────────────────────────────────────────────
 const MOCK_REPORTS: ReportEntry[] = [
-	{
-		id: "rpt-001",
-		targetType: "center",
-		targetId: "ctr-001",
-		targetName: "Refugio San José",
-		reason: "Dirección incorrecta, el refugio ya no está operativo",
-		reportedAt: "2026-06-26T18:30:00Z",
-		status: "pending",
-	},
-	{
-		id: "rpt-002",
-		targetType: "request",
-		targetId: "req-001",
-		targetName: "Familia atrapada en edificio colapsado",
-		reason: "Esta solicitud ya fue resuelta por otro equipo",
-		reportedAt: "2026-06-26T20:15:00Z",
-		status: "pending",
-	},
-	{
-		id: "rpt-003",
-		targetType: "center",
-		targetId: "ctr-003",
-		targetName: "Hospital Militar",
-		reason: "Número de teléfono desactualizado",
-		reportedAt: "2026-06-27T08:00:00Z",
-		status: "pending",
-	},
+  {
+    id: "rpt-001",
+    targetType: "center",
+    targetId: "ctr-001",
+    targetName: "Refugio San José",
+    reason: "Dirección incorrecta, el refugio ya no está operativo",
+    reportedAt: "2026-06-26T18:30:00Z",
+    status: "pending",
+  },
+  {
+    id: "rpt-002",
+    targetType: "request",
+    targetId: "req-001",
+    targetName: "Familia atrapada en edificio colapsado",
+    reason: "Esta solicitud ya fue resuelta por otro equipo",
+    reportedAt: "2026-06-26T20:15:00Z",
+    status: "pending",
+  },
+  {
+    id: "rpt-003",
+    targetType: "center",
+    targetId: "ctr-003",
+    targetName: "Hospital Militar",
+    reason: "Número de teléfono desactualizado",
+    reportedAt: "2026-06-27T08:00:00Z",
+    status: "pending",
+  },
 ];
 
 const MOCK_LOG: LogEntry[] = [
-	{
-		id: "log-001",
-		timestamp: "2026-06-27T10:00:00Z",
-		user: "admin",
-		action: "Inicio de sesión",
-		description: "admin inició sesión en el panel de moderación",
-	},
+  {
+    id: "log-001",
+    timestamp: "2026-06-27T10:00:00Z",
+    user: "admin",
+    action: "Inicio de sesión",
+    description: "admin inició sesión en el panel de moderación",
+  },
 ];
 
 // ─── Auth ───────────────────────────────────────────────────────
@@ -57,236 +58,234 @@ const AUTH_CREDENTIALS = { username: "admin", password: "admin123" };
 const STORAGE_KEY = "hv-auth";
 
 function getStoredAuth(): boolean {
-	if (typeof window === "undefined") return false;
-	return sessionStorage.getItem(STORAGE_KEY) === "true";
+  if (typeof window === "undefined") return false;
+  return sessionStorage.getItem(STORAGE_KEY) === "true";
 }
 
 // ─── Context ────────────────────────────────────────────────────
 export interface AppState {
-	centers: EmergencyEntity[];
-	requests: HelpRequest[];
-	reports: ReportEntry[];
-	log: LogEntry[];
-	isAuthenticated: boolean;
+  centers: EmergencyEntity[];
+  requests: HelpRequest[];
+  reports: ReportEntry[];
+  log: LogEntry[];
+  isAuthenticated: boolean;
 }
 
 export interface AppContextValue extends AppState {
-	setCenters: (centers: EmergencyEntity[]) => void;
-	setRequests: (requests: HelpRequest[]) => void;
-	setReports: (reports: ReportEntry[]) => void;
-	addCenter: (center: EmergencyEntity) => void;
-	updateCenter: (id: string, updates: Partial<EmergencyEntity>) => void;
-	removeCenter: (id: string) => void;
-	addRequest: (request: HelpRequest) => void;
-	updateRequest: (id: string, updates: Partial<HelpRequest>) => void;
-	removeRequest: (id: string) => void;
-	updateResources: (centerId: string, resources: ResourceItem[]) => void;
-	addLogEntry: (action: string, description: string) => void;
-	resolveReport: (reportId: string) => void;
-	dismissReport: (reportId: string) => void;
-	addReport: (
-		targetType: "center" | "request",
-		targetId: string,
-		targetName: string,
-		reason: string,
-	) => void;
-	login: (username: string, password: string) => boolean;
-	logout: () => void;
+  addCenter: (center: EmergencyEntity) => void;
+  updateCenter: (id: string, updates: Partial<EmergencyEntity>) => void;
+  removeCenter: (id: string) => void;
+  addRequest: (request: HelpRequest) => void;
+  updateRequest: (id: string, updates: Partial<HelpRequest>) => void;
+  removeRequest: (id: string) => void;
+  updateResources: (centerId: string, resources: ResourceItem[]) => void;
+  addLogEntry: (action: string, description: string) => void;
+  resolveReport: (reportId: string) => void;
+  dismissReport: (reportId: string) => void;
+  addReport: (
+    targetType: "center" | "request",
+    targetId: string,
+    targetName: string,
+    reason: string,
+  ) => void;
+  login: (username: string, password: string) => boolean;
+  logout: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-	const [centers, setCenters] = useState<EmergencyEntity[]>(SAMPLE_CENTERS);
-	const [requests, setRequests] = useState<HelpRequest[]>(SAMPLE_REQUESTS);
-	const [reports, setReports] = useState<ReportEntry[]>(MOCK_REPORTS);
-	const [log, setLog] = useState<LogEntry[]>(MOCK_LOG);
-	const [isAuthenticated, setIsAuthenticated] = useState(getStoredAuth);
+  // ── RNF-02: hooks with cache + Supabase ─────────────────────
+  const { centers, publishCenter } = useCenters();
+  const { requests: requestsFromHook, publishRequest } = useHelpRequests();
 
-	// ── Auth ──────────────────────────────────────────────────────
-	const login = useCallback((username: string, password: string): boolean => {
-		if (
-			username === AUTH_CREDENTIALS.username &&
-			password === AUTH_CREDENTIALS.password
-		) {
-			setIsAuthenticated(true);
-			sessionStorage.setItem(STORAGE_KEY, "true");
-			setLog((prev) => [
-				...prev,
-				{
-					id: `log-${Date.now()}`,
-					timestamp: new Date().toISOString(),
-					user: username,
-					action: "Inicio de sesión",
-					description: `${username} inició sesión en el panel de moderación`,
-				},
-			]);
-			return true;
-		}
-		return false;
-	}, []);
+  const [reports, setReports] = useState<ReportEntry[]>(MOCK_REPORTS);
+  const [log, setLog] = useState<LogEntry[]>(MOCK_LOG);
+  const [isAuthenticated, setIsAuthenticated] = useState(getStoredAuth);
 
-	const logout = useCallback(() => {
-		setIsAuthenticated(false);
-		sessionStorage.removeItem(STORAGE_KEY);
-	}, []);
+  // requests from the hook are already filtered by expired
+  const requests = requestsFromHook;
 
-	// ── Centers ───────────────────────────────────────────────────
-	const addCenter = useCallback((center: EmergencyEntity) => {
-		setCenters((prev) => [...prev, center]);
-	}, []);
+  // ── Auth ──────────────────────────────────────────────────────
+  const login = useCallback((username: string, password: string): boolean => {
+    if (
+      username === AUTH_CREDENTIALS.username &&
+      password === AUTH_CREDENTIALS.password
+    ) {
+      setIsAuthenticated(true);
+      sessionStorage.setItem(STORAGE_KEY, "true");
+      setLog((prev) => [
+        ...prev,
+        {
+          id: `log-${Date.now()}`,
+          timestamp: new Date().toISOString(),
+          user: username,
+          action: "Inicio de sesión",
+          description: `${username} inició sesión en el panel de moderación`,
+        },
+      ]);
+      return true;
+    }
+    return false;
+  }, []);
 
-	const updateCenter = useCallback(
-		(id: string, updates: Partial<EmergencyEntity>) => {
-			setCenters((prev) =>
-				prev.map((c) => (c.id === id ? { ...c, ...updates } : c)),
-			);
-		},
-		[],
-	);
+  const logout = useCallback(() => {
+    setIsAuthenticated(false);
+    sessionStorage.removeItem(STORAGE_KEY);
+  }, []);
 
-	const removeCenter = useCallback((id: string) => {
-		setCenters((prev) => prev.filter((c) => c.id !== id));
-	}, []);
+  // ── Centers ───────────────────────────────────────────────────
+  const addCenter = useCallback(
+    (center: EmergencyEntity) => {
+      publishCenter(center);
+    },
+    [publishCenter],
+  );
 
-	// ── Requests ──────────────────────────────────────────────────
-	const addRequest = useCallback((request: HelpRequest) => {
-		setRequests((prev) => [...prev, request]);
-	}, []);
+  const updateCenter = useCallback(
+    (_id: string, _updates: Partial<EmergencyEntity>) => {
+      // TODO: RNF-XX — update in Supabase
+    },
+    [],
+  );
 
-	const updateRequest = useCallback(
-		(id: string, updates: Partial<HelpRequest>) => {
-			setRequests((prev) =>
-				prev.map((r) => (r.id === id ? { ...r, ...updates } : r)),
-			);
-		},
-		[],
-	);
+  const removeCenter = useCallback((_id: string) => {
+    // TODO: RNF-XX — delete from Supabase
+  }, []);
 
-	const removeRequest = useCallback((id: string) => {
-		setRequests((prev) => prev.filter((r) => r.id !== id));
-	}, []);
+  // ── Requests ──────────────────────────────────────────────────
+  const addRequest = useCallback(
+    (request: HelpRequest) => {
+      publishRequest(request);
+    },
+    [publishRequest],
+  );
 
-	// ── Resources ─────────────────────────────────────────────────
-	const updateResources = useCallback(
-		(centerId: string, resources: ResourceItem[]) => {
-			setCenters((prev) =>
-				prev.map((c) => (c.id === centerId ? { ...c, resources } : c)),
-			);
-		},
-		[],
-	);
+  const updateRequest = useCallback(
+    (_id: string, _updates: Partial<HelpRequest>) => {
+      // TODO: RNF-XX — update in Supabase
+    },
+    [],
+  );
 
-	// ── Log ───────────────────────────────────────────────────────
-	const addLogEntry = useCallback((action: string, description: string) => {
-		setLog((prev) => [
-			...prev,
-			{
-				id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-				timestamp: new Date().toISOString(),
-				user: "admin",
-				action,
-				description,
-			},
-		]);
-	}, []);
+  const removeRequest = useCallback((_id: string) => {
+    // TODO: RNF-XX — delete from Supabase
+  }, []);
 
-	// ── Reports ───────────────────────────────────────────────────
-	const resolveReport = useCallback(
-		(reportId: string) => {
-			const report = reports.find((r) => r.id === reportId);
-			setReports((prev) =>
-				prev.map((r) =>
-					r.id === reportId ? { ...r, status: "resolved" as const } : r,
-				),
-			);
-			if (report) {
-				addLogEntry(
-					"Reporte resuelto",
-					`Se resolvió el reporte de "${report.targetName}"`,
-				);
-			}
-		},
-		[reports, addLogEntry],
-	);
+  // ── Resources ─────────────────────────────────────────────────
+  const updateResources = useCallback(
+    (_centerId: string, _resources: ResourceItem[]) => {
+      // TODO: RNF-XX — sync resources to Supabase
+    },
+    [],
+  );
 
-	const dismissReport = useCallback(
-		(reportId: string) => {
-			const report = reports.find((r) => r.id === reportId);
-			setReports((prev) =>
-				prev.map((r) =>
-					r.id === reportId ? { ...r, status: "dismissed" as const } : r,
-				),
-			);
-			if (report) {
-				addLogEntry(
-					"Reporte descartado",
-					`Se descartó el reporte de "${report.targetName}"`,
-				);
-			}
-		},
-		[reports, addLogEntry],
-	);
+  // ── Log ───────────────────────────────────────────────────────
+  const addLogEntry = useCallback((action: string, description: string) => {
+    setLog((prev) => [
+      ...prev,
+      {
+        id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: new Date().toISOString(),
+        user: "admin",
+        action,
+        description,
+      },
+    ]);
+  }, []);
 
-	// ── Add report ───────────────────────────────────────────────
-	const addReport = useCallback(
-		(
-			targetType: "center" | "request",
-			targetId: string,
-			targetName: string,
-			reason: string,
-		) => {
-			const report: ReportEntry = {
-				id: `rpt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-				targetType,
-				targetId,
-				targetName,
-				reason,
-				reportedAt: new Date().toISOString(),
-				status: "pending",
-			};
-			setReports((prev) => [...prev, report]);
-			addLogEntry(
-				"Nuevo reporte",
-				`Se reportó "${targetName}" como: ${reason}`,
-			);
-		},
-		[addLogEntry],
-	);
+  // ── Reports ───────────────────────────────────────────────────
+  const resolveReport = useCallback(
+    (reportId: string) => {
+      const report = reports.find((r) => r.id === reportId);
+      setReports((prev) =>
+        prev.map((r) =>
+          r.id === reportId ? { ...r, status: "resolved" as const } : r,
+        ),
+      );
+      if (report) {
+        addLogEntry(
+          "Reporte resuelto",
+          `Se resolvió el reporte de "${report.targetName}"`,
+        );
+      }
+    },
+    [reports, addLogEntry],
+  );
 
-	return (
-		<AppContext.Provider
-			value={{
-				centers,
-				requests,
-				reports,
-				log,
-				isAuthenticated,
-				setCenters,
-				setRequests,
-				setReports,
-				addCenter,
-				updateCenter,
-				removeCenter,
-				addRequest,
-				updateRequest,
-				removeRequest,
-				updateResources,
-				addLogEntry,
-				resolveReport,
-				dismissReport,
-				addReport,
-				login,
-				logout,
-			}}
-		>
-			{children}
-		</AppContext.Provider>
-	);
+  const dismissReport = useCallback(
+    (reportId: string) => {
+      const report = reports.find((r) => r.id === reportId);
+      setReports((prev) =>
+        prev.map((r) =>
+          r.id === reportId ? { ...r, status: "dismissed" as const } : r,
+        ),
+      );
+      if (report) {
+        addLogEntry(
+          "Reporte descartado",
+          `Se descartó el reporte de "${report.targetName}"`,
+        );
+      }
+    },
+    [reports, addLogEntry],
+  );
+
+  const addReport = useCallback(
+    (
+      targetType: "center" | "request",
+      targetId: string,
+      targetName: string,
+      reason: string,
+    ) => {
+      const report: ReportEntry = {
+        id: `rpt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        targetType,
+        targetId,
+        targetName,
+        reason,
+        reportedAt: new Date().toISOString(),
+        status: "pending",
+      };
+      setReports((prev) => [...prev, report]);
+      addLogEntry(
+        "Nuevo reporte",
+        `Se reportó "${targetName}" como: ${reason}`,
+      );
+    },
+    [addLogEntry],
+  );
+
+  return (
+    <AppContext.Provider
+      value={{
+        centers,
+        requests,
+        reports,
+        log,
+        isAuthenticated,
+        addCenter,
+        updateCenter,
+        removeCenter,
+        addRequest,
+        updateRequest,
+        removeRequest,
+        updateResources,
+        addLogEntry,
+        resolveReport,
+        dismissReport,
+        addReport,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
 }
 
 export function useApp(): AppContextValue {
-	const ctx = useContext(AppContext);
-	if (!ctx) throw new Error("useApp must be used within AppProvider");
-	return ctx;
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be used within AppProvider");
+  return ctx;
 }
