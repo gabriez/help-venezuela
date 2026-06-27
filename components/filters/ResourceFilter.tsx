@@ -12,7 +12,7 @@ import {
 	type LucideIcon,
 } from "lucide-react";
 import { EntityType } from "@/types";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { EmergencyEntity, EntityConfig, HelpRequest } from "@/types";
 import { ENTITY_CONFIGS } from "@/lib/constants";
 import LocationSearch from "@/components/ui/LocationSearch";
@@ -73,6 +73,12 @@ export default function ResourceFilter({
 	requests,
 	onSearchSelect,
 }: ResourceFilterProps) {
+	// Evita mismatch de hidratación SSR: el server renderiza vacío,
+	// el cliente hidrata y recién ahí muestra datos cargados.
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => {
+		setMounted(true);
+	}, []);
 	// Dynamic: compute existing types from data
 	const existingTypes = useMemo(() => {
 		const types = new Set<EntityType>();
@@ -161,7 +167,7 @@ export default function ResourceFilter({
 					Tipo de punto
 				</h2>
 				<div className="space-y-0.5">
-					{showTypes.length === 0 ? (
+					{!mounted ? null : showTypes.length === 0 ? (
 						<p className="text-sm text-on-surface-variant py-2">
 							No hay datos cargados.
 						</p>
@@ -209,44 +215,46 @@ export default function ResourceFilter({
 			</section>
 
 			{/* Summary from real data */}
-			<section>
-				<h2 className="font-heading text-headline-sm text-on-surface mb-3">
-					Resumen
-				</h2>
-				<div className="space-y-2">
-					{summary.map((item) => {
-						const IconComponent = item.icon
-							? (LUCILE_ICONS[item.icon] as LucideIcon | undefined)
-							: undefined;
-						return (
-							<div
-								key={item.label}
-								className="flex items-center justify-between px-3 py-2.5 rounded-md bg-surface-container"
-							>
-								<div className="flex items-center gap-2.5">
-									{IconComponent ? (
-										<IconComponent
-											size={16}
-											className="text-on-surface-variant shrink-0"
-										/>
-									) : (
-										<span
-											className="w-4 h-4 rounded-sm shrink-0 bg-outline"
-											aria-hidden="true"
-										/>
-									)}
-									<span className="font-sans text-sm text-on-surface">
-										{item.label}
+			{mounted && (
+				<section>
+					<h2 className="font-heading text-headline-sm text-on-surface mb-3">
+						Resumen
+					</h2>
+					<div className="space-y-2">
+						{summary.map((item) => {
+							const IconComponent = item.icon
+								? (LUCILE_ICONS[item.icon] as LucideIcon | undefined)
+								: undefined;
+							return (
+								<div
+									key={item.label}
+									className="flex items-center justify-between px-3 py-2.5 rounded-md bg-surface-container"
+								>
+									<div className="flex items-center gap-2.5">
+										{IconComponent ? (
+											<IconComponent
+												size={16}
+												className="text-on-surface-variant shrink-0"
+											/>
+										) : (
+											<span
+												className="w-4 h-4 rounded-sm shrink-0 bg-outline"
+												aria-hidden="true"
+											/>
+										)}
+										<span className="font-sans text-sm text-on-surface">
+											{item.label}
+										</span>
+									</div>
+									<span className="font-mono text-data-mono text-on-surface-variant">
+										{item.count}
 									</span>
 								</div>
-								<span className="font-mono text-data-mono text-on-surface-variant">
-									{item.count}
-								</span>
-							</div>
-						);
-					})}
-				</div>
-			</section>
+							);
+						})}
+					</div>
+				</section>
+			)}
 		</div>
 	);
 }
