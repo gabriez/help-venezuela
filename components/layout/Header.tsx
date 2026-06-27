@@ -1,23 +1,24 @@
 "use client";
 
-import { Menu } from "lucide-react";
-
 interface HeaderProps {
 	onMenuToggle: () => void;
+	onSupplyListToggle?: () => void;
 }
 
-export default function Header({ onMenuToggle }: HeaderProps) {
+export default function Header({
+	onMenuToggle,
+	onSupplyListToggle,
+}: HeaderProps) {
 	return (
 		<header className="min-h-14 px-3 flex items-center justify-between bg-surface-container-low border-b border-outline-variant shrink-0 gap-1 pt-[var(--safe-top)]">
 			{/* Left: hamburger + title */}
 			<div className="flex items-center gap-2 min-w-0">
-				{/* Hamburger */}
 				<button
 					onClick={onMenuToggle}
-					className="inline-flex items-center justify-center w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container"
-					aria-label="Abrir menú lateral"
+					className="inline-flex items-center justify-center h-10 px-4 rounded-lg bg-surface-container text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high"
+					aria-label="Abrir panel de filtros"
 				>
-					<Menu size={22} />
+					Filtros
 				</button>
 
 				<span
@@ -39,14 +40,17 @@ export default function Header({ onMenuToggle }: HeaderProps) {
 				</span>
 			</nav>
 
-			{/* Right: controls */}
+			{/* Right: supply list button */}
 			<div className="flex items-center gap-0.5">
-				{/*<button
-          className="inline-flex items-center justify-center w-12 h-12 rounded-md text-on-surface-variant hover:bg-surface-container"
-          aria-label="Notificaciones"
-        >
-          <Bell size={22} />
-        </button>*/}
+				{onSupplyListToggle && (
+					<button
+						onClick={onSupplyListToggle}
+						className="inline-flex items-center justify-center h-10 px-4 rounded-lg bg-primary/15 text-primary text-sm font-semibold hover:bg-primary/25"
+						aria-label="Abrir lista de suministros"
+					>
+						Suministros
+					</button>
+				)}
 			</div>
 		</header>
 	);

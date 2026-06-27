@@ -2,7 +2,15 @@
 
 import { EntityType } from "@/types";
 import { ENTITY_CONFIGS } from "@/lib/constants";
-import { Building2, Hospital, Package } from "lucide-react";
+import {
+	Building2,
+	Hospital,
+	Package,
+	Utensils,
+	Droplets,
+	Pill,
+	Siren,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 interface TypeChipsProps {
@@ -15,10 +23,10 @@ const ICON_MAP: Record<EntityType, LucideIcon> = {
 	[EntityType.Shelter]: Building2,
 	[EntityType.Hospital]: Hospital,
 	[EntityType.Acopio]: Package,
-	[EntityType.Rescue]: Building2,
-	[EntityType.Food]: Building2,
-	[EntityType.Water]: Building2,
-	[EntityType.Meds]: Building2,
+	[EntityType.Rescue]: Siren,
+	[EntityType.Food]: Utensils,
+	[EntityType.Water]: Droplets,
+	[EntityType.Meds]: Pill,
 };
 
 export default function TypeChips({

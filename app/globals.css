@@ -180,3 +180,42 @@ body {
 .leaflet-tooltip-right.map-tooltip::before {
   border-right-color: var(--color-outline-variant) !important;
 }
+
+/*
+ * Panel slide animations — shared between CenterSheet, SupplyList, and other bottom panels.
+ * Mobile: slides up from bottom. Desktop: slides in from right.
+ */
+@keyframes hv-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes hv-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.animate-hv-slide-up {
+  animation: hv-slide-up 0.2s ease-out;
+}
+@media (min-width: 768px) {
+  .animate-hv-slide-up {
+    animation: hv-slide-in 0.15s ease-out;
+  }
+}
+
+/* Hide number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}

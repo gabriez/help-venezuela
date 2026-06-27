@@ -1,15 +1,26 @@
 "use client";
 
-import { X, Flag, Share2, Phone, MapPin, Clock } from "lucide-react";
+import { useState } from "react";
+import {
+	X,
+	Phone,
+	MapPin,
+	Clock,
+	PackagePlus,
+	AlertTriangle,
+} from "lucide-react";
+import { useApp } from "@/lib/AppContext";
 import { ENTITY_CONFIGS } from "@/lib/constants";
-import type { EmergencyEntity } from "@/types";
+import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
+import type { EmergencyEntity, ResourceItem } from "@/types";
+import ResourceModal from "@/components/center/ResourceModal";
 
 interface CenterSheetProps {
 	center: EmergencyEntity;
 	onClose: () => void;
+	onUpdateResources: (centerId: string, resources: ResourceItem[]) => void;
 }
 
-/** Format an ISO timestamp to a compact local string. */
 function formatTimestamp(iso: string): string {
 	const d = new Date(iso);
 	return d.toLocaleString("es-VE", {
@@ -20,27 +31,67 @@ function formatTimestamp(iso: string): string {
 	});
 }
 
-const STATUS_LABELS: Record<string, { label: string; icon: string }> = {
-	covered: { label: "Cubierto", icon: "✅" },
-	needed: { label: "Necesita", icon: "🔄" },
-	unconfirmed: { label: "Sin confirmar", icon: "❓" },
+const STATUS_BADGE: Record<
+	ResourceItem["status"],
+	{ label: string; icon: string; className: string }
+> = {
+	covered: {
+		label: "Cubierto",
+		icon: "✅",
+		className: "text-tertiary",
+	},
+	needed: {
+		label: "Necesario",
+		icon: "🔄",
+		className: "text-secondary",
+	},
+	unconfirmed: {
+		label: "Sin confirmar",
+		icon: "❓",
+		className: "text-on-surface-variant",
+	},
 };
 
-const STATUS_COLORS: Record<string, string> = {
-	covered: "text-tertiary",
-	needed: "text-secondary",
-	unconfirmed: "text-on-surface-variant",
-};
+export default function CenterSheet({
+	center,
+	onClose,
+	onUpdateResources,
+}: CenterSheetProps) {
+	const { addReport } = useApp();
+	const [resourceModalOpen, setResourceModalOpen] = useState(false);
+	const [showReport, setShowReport] = useState(false);
+	const [reportReason, setReportReason] = useState<string | null>(null);
+	const [customReason, setCustomReason] = useState("");
+	const [reportDone, setReportDone] = useState(false);
 
-export default function CenterSheet({ center, onClose }: CenterSheetProps) {
 	const config = ENTITY_CONFIGS[center.type];
 	const isHospital = center.type === "hospital";
+	const resources = center.resources ?? [];
+
+	const handleAddResource = (newRes: ResourceItem) => {
+		onUpdateResources(center.id, [...resources, newRes]);
+		setResourceModalOpen(false);
+	};
+
+	const handleToggleResource = (index: number) => {
+		const updated = resources.map((r, i) => {
+			if (i !== index) return r;
+			const nextStatus: ResourceItem["status"] =
+				r.status === "covered" ? "needed" : "covered";
+			return {
+				...r,
+				status: nextStatus,
+				timestamp: new Date().toISOString(), // reset timer on manual toggle
+			};
+		});
+		onUpdateResources(center.id, updated);
+	};
 
 	return (
 		<>
 			{/* Backdrop */}
 			<div
-				className="fixed inset-0 z-[60] bg-black/50 md:bg-black/30"
+				className="fixed inset-0 z-[110] bg-black/50 md:bg-black/30"
 				onClick={onClose}
 			/>
 
@@ -51,7 +102,7 @@ export default function CenterSheet({ center, onClose }: CenterSheetProps) {
           md:top-0 md:right-0 md:h-full md:w-[380px] md:border-l
           bottom-0 left-0 right-0 max-h-[85%] rounded-t-2xl md:rounded-t-none pb-[var(--safe-bottom)]
           flex flex-col
-          animate-in-up
+          animate-hv-slide-up
         `}
 			>
 				{/* Pull handle — mobile only */}
@@ -154,77 +205,192 @@ export default function CenterSheet({ center, onClose }: CenterSheetProps) {
 						</p>
 					)}
 
-					{/* Resources */}
-					{center.resources && center.resources.length > 0 && (
-						<div>
-							<h3 className="font-heading text-headline-sm text-on-surface mb-2">
+					{/* Resources section */}
+					<div>
+						<div className="flex items-center justify-between mb-2">
+							<h3 className="font-heading text-headline-sm text-on-surface">
 								Recursos
 							</h3>
+							<button
+								onClick={() => setResourceModalOpen(true)}
+								className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-primary/15 text-primary text-sm font-semibold hover:bg-primary/25"
+							>
+								<PackagePlus size={16} />
+								Agregar
+							</button>
+						</div>
+
+						{resources.length === 0 ? (
+							<p className="text-sm text-on-surface-variant py-3">
+								No hay recursos registrados aún. Agregá el primero.
+							</p>
+						) : (
 							<div className="space-y-1.5">
-								{center.resources.map((res, i) => {
-									const statusInfo =
-										STATUS_LABELS[res.status] ?? STATUS_LABELS.unconfirmed;
-									const statusColor =
-										STATUS_COLORS[res.status] ?? STATUS_COLORS.unconfirmed;
+								{resources.map((res, i) => {
+									const displayStatus = resolveResourceStatus(res);
+									const badge = STATUS_BADGE[displayStatus];
 									return (
-										<div
+										<button
 											key={i}
-											className="flex items-center justify-between px-3 py-2 rounded-md bg-surface-container text-sm"
+											onClick={() => handleToggleResource(i)}
+											className="w-full text-left flex items-center justify-between px-3 py-2.5 rounded-md bg-surface-container text-sm hover:bg-surface-container-high transition-none"
 										>
-											<span className="text-on-surface">{res.name}</span>
+											<div className="min-w-0">
+												<span className="block text-on-surface truncate">
+													{res.name}
+												</span>
+												{res.quantity && (
+													<span className="block text-xs text-tertiary mt-0.5 font-semibold">
+														{res.quantity}
+														{res.unit ? ` ${res.unit}` : ""}
+													</span>
+												)}
+												<span className="block text-xs text-on-surface-variant mt-0.5">
+													{resourceTimeAgo(res.timestamp)}
+												</span>
+											</div>
 											<span
-												className={`flex items-center gap-1 text-xs font-semibold ${statusColor}`}
+												className={`shrink-0 flex items-center gap-1 ml-3 text-xs font-semibold ${badge.className}`}
 											>
-												<span>{statusInfo.icon}</span>
-												{statusInfo.label}
+												<span>{badge.icon}</span>
+												{badge.label}
 											</span>
-										</div>
+										</button>
 									);
 								})}
 							</div>
-						</div>
-					)}
+						)}
+					</div>
 				</div>
 
 				{/* Footer actions */}
 				<div className="flex items-center gap-2 px-4 py-3 border-t border-outline-variant shrink-0">
-					<button className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-sm text-on-surface-variant font-medium hover:bg-surface-container-high">
-						<Flag size={16} />
+					<button
+						onClick={() => setShowReport(true)}
+						className="flex items-center gap-2 h-10 px-4 rounded-lg bg-error/15 text-error text-sm font-semibold hover:bg-error/25"
+					>
+						<AlertTriangle size={16} />
 						Reportar
-					</button>
-					<button className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-sm text-on-surface-variant font-medium hover:bg-surface-container-high">
-						<Share2 size={16} />
-						Compartir
 					</button>
 				</div>
 			</div>
 
-			<style jsx>{`
-        .animate-in-up {
-          animation: slideUp 0.2s ease-out;
-        }
-        @keyframes slideUp {
-          from {
-            transform: translateY(100%);
-          }
-          to {
-            transform: translateY(0);
-          }
-        }
-        @media (min-width: 768px) {
-          .animate-in-up {
-            animation: slideIn 0.15s ease-out;
-          }
-          @keyframes slideIn {
-            from {
-              transform: translateX(100%);
-            }
-            to {
-              transform: translateX(0);
-            }
-          }
-        }
-      `}</style>
+			{/* Resource Modal */}
+			<ResourceModal
+				open={resourceModalOpen}
+				resources={resources}
+				onAdd={handleAddResource}
+				onToggle={handleToggleResource}
+				onClose={() => setResourceModalOpen(false)}
+			/>
+
+			{/* Report modal */}
+			{showReport && (
+				<>
+					<div
+						className="fixed inset-0 z-[200] bg-black/60"
+						onClick={() => setShowReport(false)}
+					/>
+
+					<div className="fixed inset-0 z-[210] flex items-center justify-center p-4">
+						<div className="w-full max-w-sm bg-surface-container-low border border-outline-variant rounded-2xl overflow-hidden">
+							{reportDone ? (
+								<div className="p-6 text-center space-y-4">
+									<p className="text-on-surface font-semibold">
+										Reporte enviado
+									</p>
+									<p className="text-sm text-on-surface-variant">
+										Un moderador va a revisarlo.
+									</p>
+									<button
+										onClick={() => {
+											setShowReport(false);
+											setReportDone(false);
+											setReportReason(null);
+											setCustomReason("");
+										}}
+										className="h-12 px-6 rounded-lg bg-primary text-on-primary font-semibold text-sm"
+									>
+										Cerrar
+									</button>
+								</div>
+							) : (
+								<>
+									<div className="px-5 py-4 border-b border-outline-variant">
+										<h3 className="font-heading text-headline-sm text-on-surface">
+											Reportar centro
+										</h3>
+										<p className="text-sm text-on-surface-variant mt-1">
+											¿Por qué estás reportando este centro?
+										</p>
+									</div>
+
+									<div className="px-5 py-4 space-y-2">
+										{[
+											"Información falsa",
+											"Ya no existe / no operativo",
+											"Ubicación incorrecta",
+											"Otro",
+										].map((reason) => (
+											<button
+												key={reason}
+												onClick={() => setReportReason(reason)}
+												className={`w-full text-left px-4 py-3 rounded-lg text-sm font-semibold transition-none ${
+													reportReason === reason
+														? "bg-error/15 text-error"
+														: "bg-surface-container text-on-surface hover:bg-surface-container-high"
+												}`}
+											>
+												{reason}
+											</button>
+										))}
+
+										{reportReason === "Otro" && (
+											<textarea
+												value={customReason}
+												onChange={(e) => setCustomReason(e.target.value)}
+												placeholder="Describí el problema..."
+												rows={2}
+												className="w-full px-3 py-2 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm resize-none"
+											/>
+										)}
+									</div>
+
+									<div className="flex items-center gap-3 px-5 py-4 border-t border-outline-variant">
+										<button
+											onClick={() => setShowReport(false)}
+											className="flex-1 h-12 rounded-lg bg-surface-container text-on-surface-variant font-semibold text-sm hover:bg-surface-container-high"
+										>
+											Cancelar
+										</button>
+										<button
+											onClick={() => {
+												const reason =
+													reportReason === "Otro" ? customReason : reportReason;
+												if (!reason?.trim()) return;
+												addReport(
+													"center",
+													center.id,
+													center.name,
+													reason.trim(),
+												);
+												setReportDone(true);
+											}}
+											disabled={
+												!reportReason ||
+												(reportReason === "Otro" && !customReason.trim())
+											}
+											className="flex-1 h-12 rounded-lg bg-error text-on-error font-semibold text-sm hover:bg-error/90 disabled:opacity-50"
+										>
+											Enviar reporte
+										</button>
+									</div>
+								</>
+							)}
+						</div>
+					</div>
+				</>
+			)}
 		</>
 	);
 }
