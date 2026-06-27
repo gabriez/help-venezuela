@@ -51,45 +51,45 @@ const FILTER_ICONS: Record<FilterType, React.ReactNode> = {
 };
 
 export default function SupplyList({
-open,
-centers,
-onClose,
-onCenterSelect,
+	open,
+	centers,
+	onClose,
+	onCenterSelect,
 }: SupplyListProps) {
-const [filter, setFilter] = useState<FilterType>("all");
-const [resourceFilter, setResourceFilter] = useState<
-"all" | "covered" | "needed"
->("all");
-const [searchQuery, setSearchQuery] = useState("");
+	const [filter, setFilter] = useState<FilterType>("all");
+	const [resourceFilter, setResourceFilter] = useState<
+		"all" | "covered" | "needed"
+	>("all");
+	const [searchQuery, setSearchQuery] = useState("");
 
-// Dynamic filter types from actual data
-const dynamicFilters = useMemo(() => {
-const types = new Set(centers.map((c) => c.type as FilterType));
-return [
-{ key: "all" as const, label: "Todos" },
-...(
-[
-[EntityType.Hospital, "Hospital"],
-[EntityType.Acopio, "Acopio"],
-[EntityType.Shelter, "Refugio"],
-] as const
-)
-.filter(([type]) => types.has(type))
-.map(([type, label]) => ({ key: type, label })),
-];
-}, [centers]);
+	// Dynamic filter types from actual data
+	const dynamicFilters = useMemo(() => {
+		const types = new Set(centers.map((c) => c.type as FilterType));
+		return [
+			{ key: "all" as const, label: "Todos" },
+			...(
+				[
+					[EntityType.Hospital, "Hospital"],
+					[EntityType.Acopio, "Acopio"],
+					[EntityType.Shelter, "Refugio"],
+				] as const
+			)
+				.filter(([type]) => types.has(type))
+				.map(([type, label]) => ({ key: type, label })),
+		];
+	}, [centers]);
 
-const filtered = useMemo(() => {
-const q = searchQuery.toLowerCase().trim();
-return centers
-.filter((c) => filter === "all" || c.type === filter)
-.filter(
-(c) =>
-c.resources &&
-c.resources.length > 0 &&
-(!q || c.name.toLowerCase().includes(q)),
-);
-}, [centers, filter, searchQuery]);
+	const filtered = useMemo(() => {
+		const q = searchQuery.toLowerCase().trim();
+		return centers
+			.filter((c) => filter === "all" || c.type === filter)
+			.filter(
+				(c) =>
+					c.resources &&
+					c.resources.length > 0 &&
+					(!q || c.name.toLowerCase().includes(q)),
+			);
+	}, [centers, filter, searchQuery]);
 
 	if (!open) return null;
 
@@ -208,11 +208,13 @@ flex flex-col
 
 									{/* Resource filter chips */}
 									<div className="flex items-center gap-1.5 mb-2">
-										{([
-											{ key: "all" as const, label: "Todo" },
-											{ key: "covered" as const, label: "Cubierto" },
-											{ key: "needed" as const, label: "Necesario" },
-										] as const).map((f) => (
+										{(
+											[
+												{ key: "all" as const, label: "Todo" },
+												{ key: "covered" as const, label: "Cubierto" },
+												{ key: "needed" as const, label: "Necesario" },
+											] as const
+										).map((f) => (
 											<button
 												key={f.key}
 												onClick={() => setResourceFilter(f.key)}
@@ -232,10 +234,7 @@ flex flex-col
 										{resources
 											.filter((res) => {
 												const s = resolveResourceStatus(res);
-												return (
-													resourceFilter === "all" ||
-													resourceFilter === s
-												);
+												return resourceFilter === "all" || resourceFilter === s;
 											})
 											.map((res, i) => {
 												const displayStatus = resolveResourceStatus(res);

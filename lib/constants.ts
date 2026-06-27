@@ -1,5 +1,5 @@
 import { EntityType } from "@/types/entity";
-import type { EntityConfig, SupplySummary } from "@/types";
+import type { EntityConfig } from "@/types";
 
 export const ENTITY_CONFIGS: Record<EntityType, EntityConfig> = {
 	[EntityType.Shelter]: {
@@ -45,12 +45,6 @@ export const ENTITY_CONFIGS: Record<EntityType, EntityConfig> = {
 		icon: "pill",
 	},
 };
-
-export const SUPPLY_SUMMARY: SupplySummary[] = [
-	{ label: "Centros de Acopio", count: 2, icon: "package" },
-	{ label: "Alimentación", count: 3, icon: "utensils-crossed" },
-	{ label: "Agua Potable", count: 4, icon: "droplet" },
-];
 
 export const ROUTES = {
 	home: "/" as const,

@@ -1,38 +1,28 @@
 "use client";
 
 import {
-  X,
-  Package,
-  UtensilsCrossed,
-  Droplet,
-  type LucideIcon,
+	X,
+	Building2,
+	Hospital,
+	Package as PackageIcon,
+	TriangleAlert,
+	UtensilsCrossed,
+	Droplet,
+	Pill,
+	type LucideIcon,
 } from "lucide-react";
 import { EntityType } from "@/types";
-import type { EntityConfig } from "@/types";
-import { ENTITY_CONFIGS, SUPPLY_SUMMARY } from "@/lib/constants";
+import { useMemo } from "react";
+import type { EmergencyEntity, EntityConfig, HelpRequest } from "@/types";
+import { ENTITY_CONFIGS } from "@/lib/constants";
 
 interface ResourceFilterProps {
   visibleTypes: Set<EntityType>;
   onToggle: (type: EntityType) => void;
   onClose: () => void;
+  centers: EmergencyEntity[];
+  requests: HelpRequest[];
 }
-
-const CHECKBOX_TYPES: EntityType[] = [
-  EntityType.Shelter,
-  EntityType.Hospital,
-  EntityType.Acopio,
-  EntityType.Rescue,
-  EntityType.Food,
-  EntityType.Water,
-  EntityType.Meds,
-];
-
-/* Map SupplySummary icon strings to Lucide components */
-const SUPPLY_ICONS: Record<string, LucideIcon> = {
-  package: Package,
-  "utensils-crossed": UtensilsCrossed,
-  droplet: Droplet,
-};
 
 function CheckIcon() {
   return (
@@ -50,11 +40,86 @@ function CheckIcon() {
   );
 }
 
+const CENTER_TYPES = [
+  EntityType.Shelter,
+  EntityType.Hospital,
+  EntityType.Acopio,
+] as const;
+
+const REQUEST_TYPES = [
+  EntityType.Rescue,
+  EntityType.Food,
+  EntityType.Water,
+  EntityType.Meds,
+] as const;
+
+interface SummaryItem {
+  label: string;
+  icon: string;
+  count: number;
+}
+
 export default function ResourceFilter({
   visibleTypes,
   onToggle,
   onClose,
+  centers,
+  requests,
 }: ResourceFilterProps) {
+  // Dynamic: compute existing types from data
+  const existingTypes = useMemo(() => {
+    const types = new Set<EntityType>();
+    centers.forEach((c) => types.add(c.type));
+    requests.forEach((r) => types.add(r.type));
+    return types;
+  }, [centers, requests]);
+
+  // Summary counts from actual data
+  const summary = useMemo((): SummaryItem[] => {
+    const items: SummaryItem[] = [];
+    // Center summary
+    CENTER_TYPES.forEach((type) => {
+      const count = centers.filter((c) => c.type === type).length;
+      if (count > 0) {
+        const config = ENTITY_CONFIGS[type];
+        items.push({
+          label: config?.label ?? type,
+          icon: config?.icon ?? "",
+          count,
+        });
+      }
+    });
+    // Request summary
+    REQUEST_TYPES.forEach((type) => {
+      const count = requests.filter((r) => r.type === type).length;
+      if (count > 0) {
+        const config = ENTITY_CONFIGS[type];
+        items.push({
+          label: config?.label ?? type,
+          icon: config?.icon ?? "",
+          count,
+        });
+      }
+    });
+    return items.length > 0 ? items : [{ label: "Sin datos", icon: "", count: 0 }];
+  }, [centers, requests]);
+
+  // Dynamic: show only types that exist in data
+  const showTypes = (
+    Object.values(EntityType) as EntityType[]
+  ).filter((t) => existingTypes.has(t));
+
+  // Icon lookup
+  const LUCILE_ICONS: Record<string, LucideIcon> = {
+    "building-2": Building2,
+    hospital: Hospital,
+    package: PackageIcon,
+    "triangle-alert": TriangleAlert,
+    "utensils-crossed": UtensilsCrossed,
+    droplet: Droplet,
+    pill: Pill,
+  };
+
   return (
     <div className="p-4 space-y-6 overflow-y-auto h-full">
       {/* Close button — mobile only */}
@@ -68,49 +133,68 @@ export default function ResourceFilter({
         </button>
       </div>
 
-      {/* Entity checkboxes */}
+      {/* Entity checkboxes — dynamic */}
       <section>
         <h2 className="font-heading text-headline-sm text-on-surface mb-3">
           Tipo de punto
         </h2>
         <div className="space-y-0.5">
-          {CHECKBOX_TYPES.map((type) => {
-            const config: EntityConfig | undefined = ENTITY_CONFIGS[type];
-            if (!config) return null;
-            const checked = visibleTypes.has(type);
+          {showTypes.length === 0 ? (
+            <p className="text-sm text-on-surface-variant py-2">
+              No hay datos cargados.
+            </p>
+          ) : (
+            showTypes.map((type) => {
+              const config: EntityConfig | undefined = ENTITY_CONFIGS[type];
+              if (!config) return null;
+              const checked = visibleTypes.has(type);
+              const count =
+                CENTER_TYPES.includes(type as (typeof CENTER_TYPES)[number])
+                  ? centers.filter((c) => c.type === type).length
+                  : requests.filter((r) => r.type === type).length;
 
-            return (
-              <button
-                key={type}
-                onClick={() => onToggle(type)}
-                className="flex items-center gap-3 w-full min-h-12 px-2 rounded-md hover:bg-surface-container-high"
-              >
-                <span
-                  className="w-5 h-5 rounded-sm flex items-center justify-center shrink-0"
-                  style={{
-                    backgroundColor: checked ? config.color : "transparent",
-                    border: `2px solid ${checked ? config.color : "var(--color-outline)"}`,
-                  }}
+              return (
+                <button
+                  key={type}
+                  onClick={() => onToggle(type)}
+                  className="flex items-center gap-3 w-full min-h-12 px-2 rounded-md hover:bg-surface-container-high"
                 >
-                  {checked && <CheckIcon />}
-                </span>
-                <span className="font-sans text-sm text-on-surface">
-                  {config.label}
-                </span>
-              </button>
-            );
-          })}
+                  <span
+                    className="w-5 h-5 rounded-sm flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor: checked
+                        ? config.color
+                        : "transparent",
+                      border: `2px solid ${
+                        checked ? config.color : "var(--color-outline)"
+                      }`,
+                    }}
+                  >
+                    {checked && <CheckIcon />}
+                  </span>
+                  <div className="flex-1 min-w-0 flex items-center justify-between">
+                    <span className="font-sans text-sm text-on-surface">
+                      {config.label}
+                    </span>
+                    <span className="font-mono text-data-mono text-on-surface-variant ml-2">
+                      {count}
+                    </span>
+                  </div>
+                </button>
+              );
+            })
+          )}
         </div>
       </section>
 
-      {/* Supplies summary */}
+      {/* Summary from real data */}
       <section>
         <h2 className="font-heading text-headline-sm text-on-surface mb-3">
-          Centros y Emergencias
+          Resumen
         </h2>
         <div className="space-y-2">
-          {SUPPLY_SUMMARY.map((item) => {
-            const IconComponent = SUPPLY_ICONS[item.icon];
+          {summary.map((item) => {
+            const IconComponent = item.icon ? (LUCILE_ICONS[item.icon] as LucideIcon | undefined) : undefined;
             return (
               <div
                 key={item.label}

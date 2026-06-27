@@ -196,11 +196,18 @@ export default function CenterForm({
 							Teléfono de emergencia <span className="text-error">*</span>
 						</label>
 						<input
-							type="tel"
+							type="text"
+							inputMode="numeric"
 							value={form.phone}
-							onChange={(e) => updateField("phone", e.target.value)}
-							placeholder="Ej: +58-212-555-0101"
+							onChange={(e) =>
+								updateField(
+									"phone",
+									e.target.value.replace(/\D/g, ""),
+								)
+							}
+							placeholder="Ej: 584125550101"
 							className="w-full h-10 md:h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+							style={{ WebkitAppearance: "none", MozAppearance: "textfield" }}
 						/>
 						{errors.phone && (
 							<p className="mt-1 text-xs text-error">{errors.phone}</p>
