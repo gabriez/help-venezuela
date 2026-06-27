@@ -75,6 +75,16 @@
 }
 
 /*
+ * Safe area insets for notched devices
+ */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/*
  * Base reset and defaults
  * No animations per Emergency Functionalism design principles.
  * Every element must appear instantly — no transitions, no fades.

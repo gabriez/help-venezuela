@@ -116,7 +116,7 @@ export default function CenterForm({
 			/>
 
 			{/* Modal */}
-			<div className="fixed inset-x-0 bottom-0 md:inset-y-0 md:right-0 z-[90] md:w-[480px] max-h-[95vh] md:max-h-full bg-surface-container-low border-t md:border-l border-outline-variant rounded-t-2xl md:rounded-none flex flex-col overflow-hidden">
+			<div className="fixed inset-x-0 bottom-0 md:inset-y-0 md:right-0 z-[90] md:w-[480px] max-h-[95vh] md:max-h-full bg-surface-container-low border-t md:border-l border-outline-variant rounded-t-2xl md:rounded-none flex flex-col overflow-hidden pb-[var(--safe-bottom)]">
 				{/* Header */}
 				<div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant shrink-0">
 					<h2 className="font-heading text-headline-sm text-on-surface">
@@ -124,7 +124,7 @@ export default function CenterForm({
 					</h2>
 					<button
 						onClick={handleCancel}
-						className="inline-flex items-center justify-center w-10 h-10 rounded-md text-on-surface-variant hover:bg-surface-container"
+						className="inline-flex items-center justify-center w-11 h-11 rounded-md text-on-surface-variant hover:bg-surface-container"
 						aria-label="Cerrar formulario"
 					>
 						<X size={20} />

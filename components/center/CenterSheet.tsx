@@ -49,7 +49,7 @@ export default function CenterSheet({ center, onClose }: CenterSheetProps) {
 				className={`
           fixed z-[70] bg-surface-container-low border-outline-variant
           md:top-0 md:right-0 md:h-full md:w-[380px] md:border-l
-          bottom-0 left-0 right-0 max-h-[85%] rounded-t-2xl md:rounded-t-none
+          bottom-0 left-0 right-0 max-h-[85%] rounded-t-2xl md:rounded-t-none pb-[var(--safe-bottom)]
           flex flex-col
           animate-in-up
         `}

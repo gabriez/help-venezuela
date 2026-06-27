@@ -8,7 +8,7 @@ interface HeaderProps {
 
 export default function Header({ onMenuToggle }: HeaderProps) {
 	return (
-		<header className="min-h-14 px-3 flex items-center justify-between bg-surface-container-low border-b border-outline-variant shrink-0 gap-1">
+		<header className="min-h-14 px-3 flex items-center justify-between bg-surface-container-low border-b border-outline-variant shrink-0 gap-1 pt-[var(--safe-top)]">
 			{/* Left: hamburger + title */}
 			<div className="flex items-center gap-2 min-w-0">
 				{/* Hamburger */}
