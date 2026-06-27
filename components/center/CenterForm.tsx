@@ -80,7 +80,7 @@ export default function CenterForm({
 		}
 
 		const newCenter: EmergencyEntity = {
-			id: `center-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+			id: crypto.randomUUID(),
 			type: form.type!,
 			name: form.name.trim(),
 			lat: form.coords!.lat,
