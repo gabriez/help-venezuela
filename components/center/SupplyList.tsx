@@ -199,9 +199,10 @@ flex flex-col
 											const displayStatus = resolveResourceStatus(res);
 											const badge = STATUS_BADGE[displayStatus];
 											return (
-												<div
+												<button
 													key={i}
-													className="flex items-center justify-between px-3 py-2 rounded-md bg-surface-container text-sm"
+													onClick={() => onCenterSelect?.(center)}
+													className="w-full text-left flex items-center justify-between px-3 py-2 rounded-md bg-surface-container text-sm hover:bg-surface-container-high transition-none"
 												>
 													<div className="min-w-0">
 														<span className="block text-on-surface truncate">
@@ -224,7 +225,7 @@ flex flex-col
 														<span>{badge.icon}</span>
 														{badge.label}
 													</span>
-												</div>
+												</button>
 											);
 										})}
 									</div>
