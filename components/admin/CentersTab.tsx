@@ -7,7 +7,6 @@ import { useApp } from "@/lib/AppContext";
 import { ENTITY_CONFIGS } from "@/lib/constants";
 
 export default function CentersTab() {
-
 	const { centers, removeCenter, updateResources, addLogEntry } = useApp();
 	const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
 	const [showHidden, setShowHidden] = useState(false);
@@ -42,10 +41,7 @@ export default function CentersTab() {
 	) => {
 		const updated = resources.filter((_, i) => i !== index);
 		updateResources(centerId, updated);
-		addLogEntry(
-			"Recurso eliminado",
-			`Se eliminó "${resourceName}" del centro`,
-		);
+		addLogEntry("Recurso eliminado", `Se eliminó "${resourceName}" del centro`);
 	};
 
 	const toggleExpand = (id: string) => {
@@ -156,12 +152,7 @@ export default function CentersTab() {
 											</div>
 											<button
 												onClick={() =>
-													handleDeleteResource(
-														c.id,
-														resources,
-														i,
-														res.name,
-													)
+													handleDeleteResource(c.id, resources, i, res.name)
 												}
 												className="inline-flex items-center justify-center w-8 h-8 rounded-md text-error hover:bg-error/10 shrink-0"
 												aria-label={`Eliminar ${res.name}`}

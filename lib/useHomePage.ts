@@ -99,22 +99,15 @@ export function useHomePage() {
 	);
 
 	// ── SupplyList center select (opens sheet + focuses map) ──
-	const [focusCenterId, setFocusCenterId] = useState<string | null>(null);
-	const focusCoords = useMemo(
-		() =>
-			focusCenterId
-				? (() => {
-						const c = centers.find((c) => c.id === focusCenterId);
-						return c ? { lat: c.lat, lng: c.lng } : null;
-					})()
-				: null,
-		[centers, focusCenterId],
-	);
+	const [focusCoords, setFocusCoords] = useState<{
+		lat: number;
+		lng: number;
+	} | null>(null);
 
 	const handleSupplyListCenterSelect = useCallback(
 		(center: EmergencyEntity) => {
 			setSelectedCenterId(center.id);
-			setFocusCenterId(center.id);
+			setFocusCoords({ lat: center.lat, lng: center.lng });
 		},
 		[],
 	);
@@ -155,7 +148,7 @@ export function useHomePage() {
 		handleRequestSelect,
 		closeSheet: () => {
 			setSelectedCenterId(null);
-			setFocusCenterId(null);
+			setFocusCoords(null);
 		},
 		closeRequestSheet: () => setSelectedRequestId(null),
 		formOpen,

@@ -39,10 +39,7 @@ const ENTITY_SVG_ICONS: Record<EntityType, string> = {
  * Rescue markers get a red glow via box-shadow.
  */
 /** Check if an entity has a pending report. */
-function hasPendingReport(
-	reports: ReportEntry[],
-	targetId: string,
-): boolean {
+function hasPendingReport(reports: ReportEntry[], targetId: string): boolean {
 	return reports.some((r) => r.targetId === targetId && r.status === "pending");
 }
 
@@ -147,13 +144,13 @@ function createMarkerIcon(
 }
 
 export default function MapView({
-centers,
-requests,
-visibleTypes,
-reports,
-focusCoords,
-onMarkerSelect,
-onRequestSelect,
+	centers,
+	requests,
+	visibleTypes,
+	reports,
+	focusCoords,
+	onMarkerSelect,
+	onRequestSelect,
 }: MapViewProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const mapRef = useRef<L.Map | null>(null);
@@ -199,7 +196,14 @@ onRequestSelect,
 		for (const req of requests) {
 			addRequestMarker(req, markers, visibleTypes, reports, onRequestSelect);
 		}
-	}, [centers, requests, visibleTypes, reports, onMarkerSelect, onRequestSelect]);
+	}, [
+		centers,
+		requests,
+		visibleTypes,
+		reports,
+		onMarkerSelect,
+		onRequestSelect,
+	]);
 
 	// Fly to coordinates when focusCoords changes
 	useEffect(() => {
