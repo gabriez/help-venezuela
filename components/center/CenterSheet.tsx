@@ -1,15 +1,19 @@
 "use client";
 
-import { X, Flag, Share2, Phone, MapPin, Clock } from "lucide-react";
+import { useState } from "react";
+import { X, Phone, MapPin, Clock, PackagePlus } from "lucide-react";
 import { ENTITY_CONFIGS } from "@/lib/constants";
-import type { EmergencyEntity } from "@/types";
+import type { EmergencyEntity, ResourceItem } from "@/types";
+import ResourceModal from "@/components/center/ResourceModal";
 
 interface CenterSheetProps {
 	center: EmergencyEntity;
 	onClose: () => void;
+	onUpdateResources: (centerId: string, resources: ResourceItem[]) => void;
 }
 
-/** Format an ISO timestamp to a compact local string. */
+const TTL_MS = 15 * 60 * 1000; // 15 minutes
+
 function formatTimestamp(iso: string): string {
 	const d = new Date(iso);
 	return d.toLocaleString("es-VE", {
@@ -20,36 +24,88 @@ function formatTimestamp(iso: string): string {
 	});
 }
 
-const STATUS_LABELS: Record<string, { label: string; icon: string }> = {
-	covered: { label: "Cubierto", icon: "✅" },
-	needed: { label: "Necesita", icon: "🔄" },
-	unconfirmed: { label: "Sin confirmar", icon: "❓" },
+function timeAgo(iso: string): string {
+	const diff = Date.now() - new Date(iso).getTime();
+	const mins = Math.floor(diff / 60000);
+	if (mins < 1) return "ahora";
+	if (mins < 60) return `hace ${mins} min`;
+	const hrs = Math.floor(mins / 60);
+	return `hace ${hrs}h`;
+}
+
+/** Resolve display status considering the 15min TTL. */
+function resolveStatus(res: ResourceItem): ResourceItem["status"] {
+	if (res.status === "covered") return "covered";
+	const age = Date.now() - new Date(res.timestamp).getTime();
+	if (age > TTL_MS) return "unconfirmed";
+	return res.status;
+}
+
+const STATUS_BADGE: Record<
+	ResourceItem["status"],
+	{ label: string; icon: string; className: string }
+> = {
+	covered: {
+		label: "Cubierto",
+		icon: "✅",
+		className: "text-tertiary",
+	},
+	needed: {
+		label: "Necesario",
+		icon: "🔄",
+		className: "text-secondary",
+	},
+	unconfirmed: {
+		label: "Sin confirmar",
+		icon: "❓",
+		className: "text-on-surface-variant",
+	},
 };
 
-const STATUS_COLORS: Record<string, string> = {
-	covered: "text-tertiary",
-	needed: "text-secondary",
-	unconfirmed: "text-on-surface-variant",
-};
+export default function CenterSheet({
+	center,
+	onClose,
+	onUpdateResources,
+}: CenterSheetProps) {
+	const [resourceModalOpen, setResourceModalOpen] = useState(false);
 
-export default function CenterSheet({ center, onClose }: CenterSheetProps) {
 	const config = ENTITY_CONFIGS[center.type];
 	const isHospital = center.type === "hospital";
+	const resources = center.resources ?? [];
+
+	const handleAddResource = (newRes: ResourceItem) => {
+		onUpdateResources(center.id, [...resources, newRes]);
+		setResourceModalOpen(false);
+	};
+
+	const handleToggleResource = (index: number) => {
+		const updated = resources.map((r, i) => {
+			if (i !== index) return r;
+			const nextStatus: ResourceItem["status"] =
+				r.status === "covered" ? "needed" : "covered";
+			return {
+				...r,
+				status: nextStatus,
+				timestamp: new Date().toISOString(), // reset timer on manual toggle
+			};
+		});
+		onUpdateResources(center.id, updated);
+	};
 
 	return (
 		<>
 			{/* Backdrop */}
 			<div
-				className="fixed inset-0 z-[60] bg-black/50 md:bg-black/30"
+				className="fixed inset-0 z-[110] bg-black/50 md:bg-black/30"
 				onClick={onClose}
 			/>
 
 			{/* Panel — mobile: bottom sheet, desktop: side panel */}
 			<div
 				className={`
-          fixed z-[70] bg-surface-container-low border-outline-variant
-          md:top-0 md:right-0 md:h-full md:w-[380px] md:border-l
-          bottom-0 left-0 right-0 max-h-[85%] rounded-t-2xl md:rounded-t-none
+fixed z-[120] bg-surface-container-low border-outline-variant
+          md:top-0 md:right-0 md:left-auto md:h-full md:w-[380px] md:border-l
+          bottom-0 left-0 right-0 h-full max-h-full rounded-t-2xl md:rounded-t-none
           flex flex-col
           animate-in-up
         `}
@@ -154,50 +210,79 @@ export default function CenterSheet({ center, onClose }: CenterSheetProps) {
 						</p>
 					)}
 
-					{/* Resources */}
-					{center.resources && center.resources.length > 0 && (
-						<div>
-							<h3 className="font-heading text-headline-sm text-on-surface mb-2">
+					{/* Resources section */}
+					<div>
+						<div className="flex items-center justify-between mb-2">
+							<h3 className="font-heading text-headline-sm text-on-surface">
 								Recursos
 							</h3>
+							<button
+								onClick={() => setResourceModalOpen(true)}
+								className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-primary/15 text-primary text-sm font-semibold hover:bg-primary/25"
+							>
+								<PackagePlus size={16} />
+								Agregar
+							</button>
+						</div>
+
+						{resources.length === 0 ? (
+							<p className="text-sm text-on-surface-variant py-3">
+								No hay recursos registrados aún. Agregá el primero.
+							</p>
+						) : (
 							<div className="space-y-1.5">
-								{center.resources.map((res, i) => {
-									const statusInfo =
-										STATUS_LABELS[res.status] ?? STATUS_LABELS.unconfirmed;
-									const statusColor =
-										STATUS_COLORS[res.status] ?? STATUS_COLORS.unconfirmed;
+								{resources.map((res, i) => {
+									const displayStatus = resolveStatus(res);
+									const badge = STATUS_BADGE[displayStatus];
 									return (
-										<div
+										<button
 											key={i}
-											className="flex items-center justify-between px-3 py-2 rounded-md bg-surface-container text-sm"
+											onClick={() => handleToggleResource(i)}
+											className="w-full text-left flex items-center justify-between px-3 py-2.5 rounded-md bg-surface-container text-sm hover:bg-surface-container-high transition-none"
 										>
-											<span className="text-on-surface">{res.name}</span>
+											<div className="min-w-0">
+												<span className="block text-on-surface truncate">
+													{res.name}
+												</span>
+												<span className="block text-xs text-on-surface-variant mt-0.5">
+													{timeAgo(res.timestamp)}
+												</span>
+											</div>
 											<span
-												className={`flex items-center gap-1 text-xs font-semibold ${statusColor}`}
+												className={`shrink-0 flex items-center gap-1 ml-3 text-xs font-semibold ${badge.className}`}
 											>
-												<span>{statusInfo.icon}</span>
-												{statusInfo.label}
+												<span>{badge.icon}</span>
+												{badge.label}
 											</span>
-										</div>
+										</button>
 									);
 								})}
 							</div>
-						</div>
-					)}
+						)}
+					</div>
 				</div>
 
 				{/* Footer actions */}
 				<div className="flex items-center gap-2 px-4 py-3 border-t border-outline-variant shrink-0">
-					<button className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-sm text-on-surface-variant font-medium hover:bg-surface-container-high">
+					{/* <button className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-sm text-on-surface-variant font-medium hover:bg-surface-container-high">
 						<Flag size={16} />
 						Reportar
-					</button>
-					<button className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-sm text-on-surface-variant font-medium hover:bg-surface-container-high">
+					</button> */}
+					{/* <button className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-sm text-on-surface-variant font-medium hover:bg-surface-container-high">
 						<Share2 size={16} />
 						Compartir
-					</button>
+					</button> */}
 				</div>
 			</div>
+
+			{/* Resource Modal */}
+			<ResourceModal
+				open={resourceModalOpen}
+				resources={resources}
+				onAdd={handleAddResource}
+				onToggle={handleToggleResource}
+				onClose={() => setResourceModalOpen(false)}
+			/>
 
 			<style jsx>{`
         .animate-in-up {

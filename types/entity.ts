@@ -37,6 +37,8 @@ export interface ResourceItem {
 	name: string;
 	status: "needed" | "covered" | "unconfirmed";
 	timestamp: string;
+	lat?: number;
+	lng?: number;
 }
 
 export interface SupplySummary {

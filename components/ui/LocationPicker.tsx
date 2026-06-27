@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+	useEffect,
+	useRef,
+	useState,
+	forwardRef,
+	useImperativeHandle,
+} from "react";
 import L from "leaflet";
-import { MapPin, Crosshair } from "lucide-react";
+import { MapPin, Crosshair, Target } from "lucide-react";
 import "leaflet/dist/leaflet.css";
 
 interface LocationPickerProps {
@@ -10,17 +16,30 @@ interface LocationPickerProps {
 	onChange: (coords: { lat: number; lng: number }) => void;
 }
 
+export interface MiniMapHandle {
+	getCenter: () => { lat: number; lng: number } | null;
+}
+
 /** Inner map component — split out so the parent can be client-only. */
-function MiniMap({
-	value,
-	onChange,
-}: {
-	value: { lat: number; lng: number } | null;
-	onChange: (coords: { lat: number; lng: number }) => void;
-}) {
+const MiniMap = forwardRef<
+	MiniMapHandle,
+	{
+		value: { lat: number; lng: number } | null;
+		onChange: (coords: { lat: number; lng: number }) => void;
+	}
+>(function MiniMap({ value, onChange }, ref) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const mapRef = useRef<L.Map | null>(null);
 	const markerRef = useRef<L.Marker | null>(null);
+
+	useImperativeHandle(ref, () => ({
+		getCenter: () => {
+			const map = mapRef.current;
+			if (!map) return null;
+			const c = map.getCenter();
+			return { lat: c.lat, lng: c.lng };
+		},
+	}));
 
 	useEffect(() => {
 		if (!containerRef.current || mapRef.current) return;
@@ -70,17 +89,81 @@ function MiniMap({
 
 	return (
 		<div
-			ref={containerRef}
-			className="w-full rounded-lg overflow-hidden"
+			className="relative w-full rounded-lg overflow-hidden"
 			style={{ height: 220 }}
-		/>
+		>
+			{/* Leaflet container */}
+			<div ref={containerRef} className="w-full h-full" />
+
+			{/* Crosshair overlay — centered, pointer-events: none so clicks pass through */}
+			<div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1000]">
+				<svg
+					width="36"
+					height="36"
+					viewBox="0 0 36 36"
+					fill="none"
+					className="drop-shadow-md"
+					style={{ filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.5))" }}
+				>
+					{/* Outer circle */}
+					<circle
+						cx="18"
+						cy="18"
+						r="14"
+						stroke="#e74c3c"
+						strokeWidth="2"
+						fill="rgba(231,76,60,0.12)"
+					/>
+					{/* Center dot */}
+					<circle cx="18" cy="18" r="2" fill="#e74c3c" />
+					{/* Crosshair lines */}
+					<line
+						x1="18"
+						y1="2"
+						x2="18"
+						y2="8"
+						stroke="#e74c3c"
+						strokeWidth="2"
+						strokeLinecap="round"
+					/>
+					<line
+						x1="18"
+						y1="28"
+						x2="18"
+						y2="34"
+						stroke="#e74c3c"
+						strokeWidth="2"
+						strokeLinecap="round"
+					/>
+					<line
+						x1="2"
+						y1="18"
+						x2="8"
+						y2="18"
+						stroke="#e74c3c"
+						strokeWidth="2"
+						strokeLinecap="round"
+					/>
+					<line
+						x1="28"
+						y1="18"
+						x2="34"
+						y2="18"
+						stroke="#e74c3c"
+						strokeWidth="2"
+						strokeLinecap="round"
+					/>
+				</svg>
+			</div>
+		</div>
 	);
-}
+});
 
 export default function LocationPicker({
 	value,
 	onChange,
 }: LocationPickerProps) {
+	const miniMapRef = useRef<MiniMapHandle>(null);
 	const [gettingLocation, setGettingLocation] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
@@ -110,14 +193,34 @@ export default function LocationPicker({
 		);
 	};
 
+	const handleUsePointer = () => {
+		const center = miniMapRef.current?.getCenter();
+		if (center) {
+			onChange(center);
+		}
+	};
+
 	return (
 		<div className="space-y-2">
 			<label className="block font-sans text-sm font-semibold text-on-surface">
 				Ubicación <span className="text-error">*</span>
 			</label>
 
-			{/* Mini map */}
-			<MiniMap value={value} onChange={onChange} />
+			{/* Mini map with crosshair */}
+			<div className="text-xs text-center text-on-surface-variant mb-1">
+				Arrastrá el mapa para centrar el puntero y apretá el botón para fijar
+			</div>
+			<MiniMap ref={miniMapRef} value={value} onChange={onChange} />
+
+			{/* Pointer capture button */}
+			<button
+				type="button"
+				onClick={handleUsePointer}
+				className="flex items-center justify-center gap-2 w-full h-12 rounded-lg bg-secondary text-on-secondary font-semibold text-sm hover:bg-secondary/90"
+			>
+				<Target size={18} />
+				Tomar ubicación del puntero
+			</button>
 
 			{/* GPS button */}
 			<button
