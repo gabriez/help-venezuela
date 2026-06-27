@@ -291,35 +291,29 @@ export function ModerationProvider({ children }: { children: ReactNode }) {
 				status: "pending",
 			};
 
+			// Optimistic local update
 			setReports((prev) => {
 				const next = [report, ...prev];
 				setCacheItem(REPORTS_CACHE, next);
 				return next;
 			});
 
-			// Background Supabase insert
-			supabase
-				.from("reports")
-				.insert([
-					{
+			// Persist via API route (like centers do)
+			fetch("/api/reports", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(report),
+			})
+				.then((res) => {
+					if (!res.ok) throw new Error(`HTTP ${res.status}`);
+				})
+				.catch(() => {
+					enqueueRetry<ReportEntry>({
 						id: report.id,
-						target_type: report.targetType,
-						target_id: report.targetId,
-						target_name: report.targetName,
-						reason: report.reason,
-						reported_at: report.reportedAt,
-						status: report.status,
-					},
-				])
-				.then(({ error }) => {
-					if (error) {
-						enqueueRetry<ReportEntry>({
-							id: report.id,
-							type: "create",
-							table: "reports",
-							payload: report,
-						});
-					}
+						type: "create",
+						table: "reports",
+						payload: report,
+					});
 				});
 
 			addLogEntry(
