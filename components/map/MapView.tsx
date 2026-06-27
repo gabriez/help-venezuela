@@ -107,6 +107,7 @@ export default function MapView({
 
 			const marker = L.marker([lat, lng], {
 				icon: createMarkerIcon(type, config),
+				zIndexOffset: type === EntityType.Rescue ? 1000 : 0,
 			});
 
 			marker.bindTooltip(label, {
@@ -125,6 +126,7 @@ export default function MapView({
 
 			const marker = L.marker([center.lat, center.lng], {
 				icon: createMarkerIcon(center.type, config),
+				zIndexOffset: center.type === EntityType.Rescue ? 1000 : 0,
 			});
 
 			marker.bindTooltip(center.name, {
