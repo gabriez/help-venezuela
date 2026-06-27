@@ -22,6 +22,7 @@ const HELP_REQUEST_TYPES = [
 	EntityType.Water,
 	EntityType.Meds,
 	EntityType.Rescue,
+	EntityType.Personnel,
 ];
 
 interface FormState {

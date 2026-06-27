@@ -44,6 +44,18 @@ export const ENTITY_CONFIGS: Record<EntityType, EntityConfig> = {
 		color: "#84cc16",
 		icon: "pill",
 	},
+	[EntityType.Personnel]: {
+		type: EntityType.Personnel,
+		label: "Personal de Ayuda",
+		color: "#a855f7",
+		icon: "users",
+	},
+	[EntityType.Vehicle]: {
+		type: EntityType.Vehicle,
+		label: "Vehículo de Apoyo",
+		color: "#f59e0b",
+		icon: "truck",
+	},
 };
 
 export const ROUTES = {

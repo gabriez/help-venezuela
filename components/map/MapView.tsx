@@ -38,6 +38,8 @@ const ENTITY_SVG_ICONS: Record<EntityType, string> = {
 	[EntityType.Food]: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/></svg>`,
 	[EntityType.Water]: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>`,
 	[EntityType.Meds]: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>`,
+	[EntityType.Personnel]: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+	[EntityType.Vehicle]: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`,
 };
 
 /**
@@ -212,31 +214,31 @@ export default function MapView({
 		onRequestSelect,
 	]);
 
-  /**
-   * Reacciona a focusCoords: mueve el mapa cuando el usuario selecciona
-   * un lugar desde el buscador global o la lista de suministros.
-   *
-   * Dos modos:
-   * 1. Si focusCoords tiene bounds → fitBounds() para mostrar el área
-   *    (ej: búsqueda de "Caracas" → muestra el Área Metropolitana)
-   * 2. Si no tiene bounds → flyTo() con zoom 14 (ej: selección de un
-   *    centro desde la lista de suministros)
-   */
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !focusCoords) return;
+	/**
+	 * Reacciona a focusCoords: mueve el mapa cuando el usuario selecciona
+	 * un lugar desde el buscador global o la lista de suministros.
+	 *
+	 * Dos modos:
+	 * 1. Si focusCoords tiene bounds → fitBounds() para mostrar el área
+	 *    (ej: búsqueda de "Caracas" → muestra el Área Metropolitana)
+	 * 2. Si no tiene bounds → flyTo() con zoom 14 (ej: selección de un
+	 *    centro desde la lista de suministros)
+	 */
+	useEffect(() => {
+		const map = mapRef.current;
+		if (!map || !focusCoords) return;
 
-    if (focusCoords.bounds) {
-      // Tiene área definida → ajusta zoom para que entre completa
-      const [south, north, west, east] = focusCoords.bounds;
-      map.fitBounds(L.latLngBounds([south, west], [north, east]), {
-        padding: [48, 48],
-      });
-    } else {
-      // Solo coordenadas → vuela al punto con zoom 14
-      map.flyTo([focusCoords.lat, focusCoords.lng], 14, { duration: 0.8 });
-    }
-  }, [focusCoords]);
+		if (focusCoords.bounds) {
+			// Tiene área definida → ajusta zoom para que entre completa
+			const [south, north, west, east] = focusCoords.bounds;
+			map.fitBounds(L.latLngBounds([south, west], [north, east]), {
+				padding: [48, 48],
+			});
+		} else {
+			// Solo coordenadas → vuela al punto con zoom 14
+			map.flyTo([focusCoords.lat, focusCoords.lng], 14, { duration: 0.8 });
+		}
+	}, [focusCoords]);
 
 	return <div ref={containerRef} className="absolute inset-0 z-1" />;
 }

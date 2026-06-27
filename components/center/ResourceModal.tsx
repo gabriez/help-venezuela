@@ -1,7 +1,7 @@
 "use client";
 
-import { CheckCircle2, Clock, Plus, RefreshCw, X } from "lucide-react";
-import { useCallback, useState } from "react";
+import { CheckCircle2, Clock, Pencil, Plus, RefreshCw, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
 import type { ResourceItem } from "@/types";
 
@@ -9,11 +9,13 @@ interface ResourceModalProps {
 	open: boolean;
 	resources: ResourceItem[];
 	onAdd: (resource: ResourceItem) => void;
-	onToggle: (index: number) => void;
+	onUpdate: (index: number, resource: ResourceItem) => void;
+	/** @deprecated use onUpdate instead */
+	onToggle?: (index: number) => void;
 	onClose: () => void;
+	/** If set, opens modal already editing the resource at this index */
+	editOnOpenIndex?: number;
 }
-
-// resolveStatus and timeAgo moved to lib/resources.ts
 
 const STATUS_STYLES: Record<
 	ResourceItem["status"],
@@ -31,41 +33,96 @@ const STATUS_STYLES: Record<
 	},
 };
 
+const UNIT_OPTIONS = ["ml", "und", "cj", "bto", "kg", "grs", "lts"];
+
 export default function ResourceModal({
 	open,
 	resources,
 	onAdd,
-	onToggle,
+	onUpdate,
 	onClose,
+	editOnOpenIndex,
 }: ResourceModalProps) {
 	const [name, setName] = useState("");
 	const [quantity, setQuantity] = useState("");
 	const [unit, setUnit] = useState("und");
 	const [customUnit, setCustomUnit] = useState("");
+	const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
-	const UNIT_OPTIONS = ["ml", "und", "cj", "bto", "kg", "grs", "lts"];
+	const resetForm = useCallback(() => {
+		setName("");
+		setQuantity("");
+		setUnit("und");
+		setCustomUnit("");
+		setEditingIndex(null);
+	}, []);
 
-	const handleAdd = useCallback(() => {
+	const startEditing = useCallback(
+		(index: number) => {
+			const res = resources[index];
+			if (!res) return;
+			setName(res.name);
+			setQuantity(res.quantity ?? "");
+			const matched = UNIT_OPTIONS.includes(res.unit ?? "");
+			setUnit(matched && res.unit ? res.unit : "otro");
+			setCustomUnit(matched ? "" : (res.unit ?? ""));
+			setEditingIndex(index);
+		},
+		[resources],
+	);
+
+	// When modal opens with editOnOpenIndex, pre-fill the form
+	useEffect(() => {
+		if (open && editOnOpenIndex != null && resources[editOnOpenIndex]) {
+			startEditing(editOnOpenIndex);
+		} else if (!open) {
+			resetForm();
+		}
+	}, [open, editOnOpenIndex, startEditing, resetForm]);
+
+	const handleSave = useCallback(() => {
 		const trimmed = name.trim();
 		if (!trimmed) return;
 
 		const qty = quantity.trim() || undefined;
 		const unitVal = unit === "otro" ? customUnit.trim() || undefined : unit;
 
-		const newRes: ResourceItem = {
-			name: trimmed,
-			...(qty ? { quantity: qty } : {}),
-			...(unitVal ? { unit: unitVal } : {}),
-			status: "needed",
-			timestamp: new Date().toISOString(),
-		};
+		if (editingIndex !== null) {
+			// Update existing resource — preserve status and timestamp
+			const original = resources[editingIndex];
+			onUpdate(editingIndex, {
+				...original,
+				name: trimmed,
+				...(qty ? { quantity: qty } : { quantity: undefined }),
+				...(unitVal ? { unit: unitVal } : { unit: undefined }),
+			});
+		} else {
+			// New resource
+			onAdd({
+				name: trimmed,
+				...(qty ? { quantity: qty } : {}),
+				...(unitVal ? { unit: unitVal } : {}),
+				status: "needed",
+				timestamp: new Date().toISOString(),
+			});
+		}
 
-		onAdd(newRes);
-		setName("");
-		setQuantity("");
-		setUnit("und");
-		setCustomUnit("");
-	}, [name, quantity, unit, customUnit, onAdd]);
+		resetForm();
+	}, [
+		name,
+		quantity,
+		unit,
+		customUnit,
+		editingIndex,
+		resources,
+		onAdd,
+		onUpdate,
+		resetForm,
+	]);
+
+	const cancelEditing = useCallback(() => {
+		resetForm();
+	}, [resetForm]);
 
 	if (!open) return null;
 
@@ -74,6 +131,8 @@ export default function ResourceModal({
 		displayStatus: resolveResourceStatus(r),
 		index: i,
 	}));
+
+	const isEditing = editingIndex !== null;
 
 	return (
 		<>
@@ -86,7 +145,7 @@ export default function ResourceModal({
 					{/* Header */}
 					<div className="flex items-center justify-between px-5 py-4 border-b border-outline-variant shrink-0">
 						<h2 className="font-heading text-headline-sm text-on-surface">
-							Recursos
+							{isEditing ? "Editar recurso" : "Recursos"}
 						</h2>
 						<button
 							onClick={onClose}
@@ -99,10 +158,10 @@ export default function ResourceModal({
 
 					{/* Body */}
 					<div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-						{/* Add resource form */}
+						{/* Add / Edit resource form */}
 						<div className="space-y-3">
 							<label className="block font-sans text-sm font-semibold text-on-surface">
-								Agregar recurso
+								{isEditing ? "Editando recurso" : "Agregar recurso"}
 							</label>
 
 							<input
@@ -112,7 +171,7 @@ export default function ResourceModal({
 								placeholder="Ej: Agua potable, Camas, Kits médicos..."
 								className="w-full h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
 								onKeyDown={(e) => {
-									if (e.key === "Enter") handleAdd();
+									if (e.key === "Enter") handleSave();
 								}}
 							/>
 
@@ -150,14 +209,33 @@ export default function ResourceModal({
 								/>
 							)}
 
-							<button
-								onClick={handleAdd}
-								disabled={!name.trim()}
-								className="flex items-center justify-center gap-2 w-full h-12 rounded-lg bg-primary text-on-primary font-semibold text-sm hover:bg-primary/90 disabled:opacity-50"
-							>
-								<Plus size={18} />
-								Agregar recurso
-							</button>
+							<div className="flex gap-2">
+								<button
+									onClick={handleSave}
+									disabled={!name.trim()}
+									className="flex-1 flex items-center justify-center gap-2 h-12 rounded-lg bg-primary text-on-primary font-semibold text-sm hover:bg-primary/90 disabled:opacity-50"
+								>
+									{isEditing ? (
+										<>
+											<Pencil size={16} />
+											Guardar cambios
+										</>
+									) : (
+										<>
+											<Plus size={18} />
+											Agregar recurso
+										</>
+									)}
+								</button>
+								{isEditing && (
+									<button
+										onClick={cancelEditing}
+										className="h-12 px-4 rounded-lg bg-surface-container text-on-surface-variant font-semibold text-sm hover:bg-surface-container-high"
+									>
+										Cancelar
+									</button>
+								)}
+							</div>
 						</div>
 
 						{/* Divider */}
@@ -174,11 +252,19 @@ export default function ResourceModal({
 								<div className="space-y-2">
 									{resolved.map(({ item, displayStatus, index }) => {
 										const style = STATUS_STYLES[displayStatus];
+										const isEditingThis = editingIndex === index;
 										return (
 											<button
 												key={index}
-												onClick={() => onToggle(index)}
-												className="w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-surface-container hover:bg-surface-container-high transition-none"
+												onClick={() => {
+													if (isEditingThis) return;
+													startEditing(index);
+												}}
+												className={`w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-xl transition-none ${
+													isEditingThis
+														? "bg-primary/10 ring-1 ring-primary"
+														: "bg-surface-container hover:bg-surface-container-high"
+												}`}
 											>
 												<div className="flex items-center gap-3 min-w-0">
 													<span
@@ -201,26 +287,31 @@ export default function ResourceModal({
 													</div>
 												</div>
 
-												<span
-													className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${style.bg}`}
-													style={{
-														color:
-															displayStatus === "covered"
-																? "var(--color-tertiary)"
-																: displayStatus === "needed"
-																	? "var(--color-secondary)"
-																	: "var(--color-on-surface-variant)",
-													}}
-												>
-													{displayStatus === "covered" && (
-														<CheckCircle2 size={12} />
-													)}
-													{displayStatus === "needed" && (
-														<RefreshCw size={12} />
-													)}
-
-													{style.label}
-												</span>
+												<div className="flex items-center gap-2 shrink-0">
+													<span
+														className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${style.bg}`}
+														style={{
+															color:
+																displayStatus === "covered"
+																	? "var(--color-tertiary)"
+																	: displayStatus === "needed"
+																		? "var(--color-secondary)"
+																		: "var(--color-on-surface-variant)",
+														}}
+													>
+														{displayStatus === "covered" && (
+															<CheckCircle2 size={12} />
+														)}
+														{displayStatus === "needed" && (
+															<RefreshCw size={12} />
+														)}
+														{style.label}
+													</span>
+													<Pencil
+														size={14}
+														className="text-on-surface-variant"
+													/>
+												</div>
 											</button>
 										);
 									})}

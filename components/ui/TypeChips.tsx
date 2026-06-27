@@ -10,6 +10,8 @@ import {
 	Droplets,
 	Pill,
 	Siren,
+	Users,
+	Truck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -27,6 +29,8 @@ const ICON_MAP: Record<EntityType, LucideIcon> = {
 	[EntityType.Food]: Utensils,
 	[EntityType.Water]: Droplets,
 	[EntityType.Meds]: Pill,
+	[EntityType.Personnel]: Users,
+	[EntityType.Vehicle]: Truck,
 };
 
 export default function TypeChips({
