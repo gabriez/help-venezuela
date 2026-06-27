@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Sora } from "next/font/google";
+import { AppProvider } from "@/lib/AppContext";
 import "./globals.css";
 
 const inter = Inter({
@@ -44,7 +45,7 @@ export default function RootLayout({
 			className={`${inter.variable} ${sora.variable} ${jetbrainsMono.variable} h-dvh overflow-hidden`}
 		>
 			<body className="h-dvh overflow-hidden relative flex flex-col">
-				{children}
+				<AppProvider>{children}</AppProvider>
 			</body>
 		</html>
 	);

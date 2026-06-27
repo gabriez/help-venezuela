@@ -12,175 +12,176 @@ import SupplyList from "@/components/center/SupplyList";
 import HelpRequestForm from "@/components/request/HelpRequestForm";
 import { EntityType } from "@/types";
 import type { EmergencyEntity, HelpRequest, ResourceItem } from "@/types";
-import { SAMPLE_CENTERS, SAMPLE_REQUESTS } from "@/lib/constants";
+import { useApp } from "@/lib/AppContext";
 
 const MapView = dynamic(() => import("@/components/map/MapView"), {
-	ssr: false,
-	loading: () => (
-		<div className="flex-1 flex items-center justify-center bg-surface">
-			<span className="text-on-surface-variant font-sans text-base">
-				Cargando mapa...
-			</span>
-		</div>
-	),
+  ssr: false,
+  loading: () => (
+    <div className="flex-1 flex items-center justify-center bg-surface">
+      <span className="text-on-surface-variant font-sans text-base">
+        Cargando mapa...
+      </span>
+    </div>
+  ),
 });
 
 const ALL_TYPES: EntityType[] = [
-	EntityType.Shelter,
-	EntityType.Hospital,
-	EntityType.Acopio,
-	EntityType.Rescue,
-	EntityType.Food,
-	EntityType.Water,
-	EntityType.Meds,
+  EntityType.Shelter,
+  EntityType.Hospital,
+  EntityType.Acopio,
+  EntityType.Rescue,
+  EntityType.Food,
+  EntityType.Water,
+  EntityType.Meds,
 ];
 
 export default function HomePage() {
-	const [visibleTypes, setVisibleTypes] = useState<Set<EntityType>>(
-		new Set(ALL_TYPES),
-	);
-	const [sidebarOpen, setSidebarOpen] = useState(false);
-	const [selectedCenter, setSelectedCenter] = useState<EmergencyEntity | null>(
-		null,
-	);
-	const [formOpen, setFormOpen] = useState(false);
-	const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
-	const [supplyListOpen, setSupplyListOpen] = useState(false);
-	const [centers, setCenters] = useState<EmergencyEntity[]>(SAMPLE_CENTERS);
-	const [requests, setRequests] = useState<HelpRequest[]>(SAMPLE_REQUESTS);
+  const { centers, requests, addCenter, addRequest, updateResources } =
+    useApp();
 
-	const handleSubmitCenter = useCallback((center: EmergencyEntity) => {
-		setCenters((prev) => [...prev, center]);
-		setFormOpen(false);
-	}, []);
+  const [visibleTypes, setVisibleTypes] = useState<Set<EntityType>>(
+    new Set(ALL_TYPES),
+  );
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedCenter, setSelectedCenter] = useState<EmergencyEntity | null>(
+    null,
+  );
+  const [formOpen, setFormOpen] = useState(false);
+  const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
+  const [supplyListOpen, setSupplyListOpen] = useState(false);
+  const [now, setNow] = useState(Date.now);
 
-	const handleUpdateResources = useCallback(
-		(centerId: string, resources: ResourceItem[]) => {
-			setCenters((prev) =>
-				prev.map((c) => (c.id === centerId ? { ...c, resources } : c)),
-			);
-		},
-		[],
-	);
+  // Refresh the clock every minute so 24h expiry is accurate
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, []);
 
-	const handleSubmitRequest = useCallback((request: HelpRequest) => {
-		setRequests((prev) => [...prev, request]);
-		setHelpRequestFormOpen(false);
-	}, []);
+  const handleSubmitCenter = useCallback(
+    (center: EmergencyEntity) => {
+      addCenter(center);
+      setFormOpen(false);
+    },
+    [addCenter],
+  );
 
-	const toggleType = (type: EntityType) => {
-		setVisibleTypes((prev) => {
-			const next = new Set(prev);
-			if (next.has(type)) {
-				next.delete(type);
-			} else {
-				next.add(type);
-			}
-			return next;
-		});
-	};
+  const handleUpdateResources = useCallback(
+    (centerId: string, resources: ResourceItem[]) => {
+      updateResources(centerId, resources);
+    },
+    [updateResources],
+  );
 
-	const centerCount = useMemo(
-		() => centers.filter((c) => visibleTypes.has(c.type)).length,
-		[centers, visibleTypes],
-	);
+  const handleSubmitRequest = useCallback(
+    (request: HelpRequest) => {
+      addRequest(request);
+      setHelpRequestFormOpen(false);
+    },
+    [addRequest],
+  );
 
-	const [now, setNow] = useState(Date.now);
+  const toggleType = (type: EntityType) => {
+    setVisibleTypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(type)) {
+        next.delete(type);
+      } else {
+        next.add(type);
+      }
+      return next;
+    });
+  };
 
-	// Refresh the clock every minute so 24h expiry is accurate
-	useEffect(() => {
-		const id = setInterval(() => setNow(Date.now()), 60000);
-		return () => clearInterval(id);
-	}, []);
+  const centerCount = useMemo(
+    () => centers.filter((c) => visibleTypes.has(c.type)).length,
+    [centers, visibleTypes],
+  );
 
-	const requestCount = useMemo(
-		() =>
-			requests.filter((r) => {
-				const age = now - new Date(r.timestamp).getTime();
-				return age < 24 * 60 * 60 * 1000 && visibleTypes.has(r.type);
-			}).length,
-		[requests, visibleTypes, now],
-	);
+  const requestCount = useMemo(
+    () =>
+      requests.filter((r) => {
+        const age = now - new Date(r.timestamp).getTime();
+        return age < 24 * 60 * 60 * 1000 && visibleTypes.has(r.type);
+      }).length,
+    [requests, visibleTypes, now],
+  );
 
-	return (
-		<div className="h-dvh flex flex-col bg-surface overflow-hidden">
-			<Header
-				onMenuToggle={() => setSidebarOpen((prev) => !prev)}
-				onSupplyListToggle={() => setSupplyListOpen((prev) => !prev)}
-			/>
+  return (
+    <div className="h-dvh flex flex-col bg-surface overflow-hidden">
+      <Header
+        onMenuToggle={() => setSidebarOpen((prev) => !prev)}
+        onSupplyListToggle={() => setSupplyListOpen((prev) => !prev)}
+      />
 
-			<div className="flex-1 flex overflow-hidden">
-				{/* Sidebar — left side */}
-				{/* Desktop: always visible, 320px, right border separator */}
-				{/* Mobile: hidden by default, overlay from left when open */}
-				<aside
-					className={`
+      <div className="flex-1 flex overflow-hidden">
+        {/* Sidebar — left side */}
+        <aside
+          className={`
             fixed inset-y-0 left-0 z-50 w-[320px] md:w-[380px] shrink-0
-            bg-surface/95  backdrop-blur-xl
+            bg-surface/95 backdrop-blur-xl
             border-r border-outline-variant
             ${sidebarOpen ? "block" : "hidden"}
-            transition-all duration-0
           `}
-				>
-					<ResourceFilter
-						visibleTypes={visibleTypes}
-						onToggle={toggleType}
-						onClose={() => setSidebarOpen(false)}
-					/>
-				</aside>
+        >
+          <ResourceFilter
+            visibleTypes={visibleTypes}
+            onToggle={toggleType}
+            onClose={() => setSidebarOpen(false)}
+          />
+        </aside>
 
-				{/* Sidebar backdrop — mobile only (desktop sidebar is in-flow) */}
-				{sidebarOpen && (
-					<div
-						className="md:!hidden fixed inset-0 z-40 bg-black/50"
-						onClick={() => setSidebarOpen(false)}
-					/>
-				)}
+        {/* Sidebar backdrop — mobile only */}
+        {sidebarOpen && (
+          <div
+            className="md:!hidden fixed inset-0 z-40 bg-black/50"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
 
-				{/* Map area */}
-				<div className="flex-1 relative">
-					<MapView
-						centers={centers}
-						requests={requests}
-						visibleTypes={visibleTypes}
-						onMarkerSelect={(center: EmergencyEntity) =>
-							setSelectedCenter(center)
-						}
-					/>
-				</div>
-			</div>
+        {/* Map area */}
+        <div className="flex-1 relative">
+          <MapView
+            centers={centers}
+            requests={requests}
+            visibleTypes={visibleTypes}
+            onMarkerSelect={(center: EmergencyEntity) =>
+              setSelectedCenter(center)
+            }
+          />
+        </div>
+      </div>
 
-			{selectedCenter && (
-				<CenterSheet
-					center={selectedCenter}
-					onClose={() => setSelectedCenter(null)}
-					onUpdateResources={handleUpdateResources}
-				/>
-			)}
+      {selectedCenter && (
+        <CenterSheet
+          center={selectedCenter}
+          onClose={() => setSelectedCenter(null)}
+          onUpdateResources={handleUpdateResources}
+        />
+      )}
 
-			<CenterForm
-				open={formOpen}
-				onClose={() => setFormOpen(false)}
-				onSubmit={handleSubmitCenter}
-			/>
+      <CenterForm
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        onSubmit={handleSubmitCenter}
+      />
 
-			<HelpRequestForm
-				open={helpRequestFormOpen}
-				onClose={() => setHelpRequestFormOpen(false)}
-				onSubmit={handleSubmitRequest}
-			/>
+      <HelpRequestForm
+        open={helpRequestFormOpen}
+        onClose={() => setHelpRequestFormOpen(false)}
+        onSubmit={handleSubmitRequest}
+      />
 
-			<SupplyList
-				open={supplyListOpen}
-				centers={centers}
-				onClose={() => setSupplyListOpen(false)}
-			/>
+      <SupplyList
+        open={supplyListOpen}
+        centers={centers}
+        onClose={() => setSupplyListOpen(false)}
+      />
 
-			<BottomBar centerCount={centerCount} requestCount={requestCount} />
-			<Fab
-				onCenterClick={() => setFormOpen(true)}
-				onRequestClick={() => setHelpRequestFormOpen(true)}
-			/>
-		</div>
-	);
+      <BottomBar centerCount={centerCount} requestCount={requestCount} />
+      <Fab
+        onCenterClick={() => setFormOpen(true)}
+        onRequestClick={() => setHelpRequestFormOpen(true)}
+      />
+    </div>
+  );
 }
