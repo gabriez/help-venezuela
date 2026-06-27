@@ -2,25 +2,40 @@
 
 import {
   CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  Clock,
+  Edit,
   Eye,
   EyeOff,
+  PackagePlus,
+  Pencil,
   RefreshCw,
   Trash2,
   X,
 } from "lucide-react";
 import { useState } from "react";
+import CenterForm from "@/components/center/CenterForm";
+import ResourceModal from "@/components/center/ResourceModal";
 import { useApp } from "@/lib/AppContext";
 import { ENTITY_CONFIGS } from "@/lib/constants";
 import { resolveResourceStatus } from "@/lib/resources";
-import type { ResourceItem } from "@/types";
+import type { EmergencyEntity, ResourceItem } from "@/types";
 
-export default function CentersTab() {
-  const { centers, removeCenter, updateResources, addLogEntry } = useApp();
-  const [showHidden, setShowHidden] = useState(false);
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+	export default function CentersTab() {
+	  const {
+	    centers,
+	    removeCenter,
+	    updateCenter,
+	    updateResources,
+	    addLogEntry,
+	  } = useApp();
+	  const [showHidden, setShowHidden] = useState(false);
+	  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+	  const [editCenter, setEditCenter] = useState<EmergencyEntity | null>(null);
+	  const [resourceCenterId, setResourceCenterId] = useState<string | null>(
+	    null,
+	  );
+	  const [editResourceIndex, setEditResourceIndex] = useState<
+	    number | undefined
+	  >(undefined);
 
   const handleDelete = (id: string, name: string) => {
     removeCenter(id);
@@ -91,9 +106,16 @@ export default function CentersTab() {
                 </button>
                 <div className="flex items-center gap-1 shrink-0">
                   <button
+                    onClick={() => setEditCenter(c)}
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-md text-primary hover:bg-primary/10"
+                    aria-label="Editar centro"
+                  >
+                    <Edit size={16} />
+                  </button>
+                  <button
                     onClick={() => toggleExpand(c.id)}
                     className="inline-flex items-center justify-center w-9 h-9 rounded-md text-on-surface-variant hover:bg-surface-container-high"
-                    aria-label="Ocultar"
+                    aria-label="Expandir"
                   >
                     {isExpanded ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -152,24 +174,107 @@ export default function CentersTab() {
                           <StatusIcon size={12} />
                           {statusConfig.label}
                         </span>
-                        <button
-                          onClick={() =>
-                            handleDeleteResource(c.id, resources, i, res.name)
-                          }
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-md text-error hover:bg-error/10 shrink-0"
-                          aria-label={`Eliminar ${res.name}`}
-                        >
-                          <X size={14} />
-                        </button>
+                              <button
+                                onClick={() => {
+                                  setResourceCenterId(c.id);
+                                  setEditResourceIndex(i);
+                                }}
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-md text-on-surface-variant hover:bg-surface-container-high shrink-0"
+                                aria-label={`Editar ${res.name}`}
+                              >
+                                <Pencil size={14} />
+                              </button>
+                              <button
+                                onClick={() =>
+                                  handleDeleteResource(
+                                    c.id,
+                                    resources,
+                                    i,
+                                    res.name,
+                                  )
+                                }
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-md text-error hover:bg-error/10 shrink-0"
+                                aria-label={`Eliminar ${res.name}`}
+                              >
+                                <X size={14} />
+                              </button>
                       </div>
                     );
                   })}
                 </div>
               )}
-            </div>
-          );
-        })}
+                {/* Add resource button */}
+                {isExpanded && (
+                  <button
+                    onClick={() => {
+                      setResourceCenterId(c.id);
+                      setEditResourceIndex(undefined);
+                    }}
+                    className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary hover:text-primary/80"
+                  >
+                    <PackagePlus size={14} />
+                    Agregar recurso
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Edit center modal */}
+        {editCenter && (
+          <CenterForm
+            open={!!editCenter}
+            onClose={() => setEditCenter(null)}
+            onSubmit={(updated) => {
+              updateCenter(updated.id, updated);
+              setEditCenter(null);
+              addLogEntry(
+                "Centro editado",
+                `Se editó "${updated.name}"`,
+              );
+            }}
+            initialCenter={editCenter}
+          />
+        )}
+
+        {/* Resource modal */}
+        {resourceCenterId &&
+          (() => {
+            const center = centers.find((c) => c.id === resourceCenterId);
+            if (!center) return null;
+            const resources = center.resources ?? [];
+            return (
+              <ResourceModal
+                open={!!resourceCenterId}
+                resources={resources}
+                onAdd={(newRes) => {
+                  updateResources(center.id, [...resources, newRes]);
+                  setResourceCenterId(null);
+                  addLogEntry(
+                    "Recurso agregado",
+                    `Se agregó "${newRes.name}" al centro`,
+                  );
+                }}
+                onUpdate={(index, updated) => {
+                  const updatedList = resources.map((r, i) =>
+                    i === index ? updated : r,
+                  );
+                  updateResources(center.id, updatedList);
+                  setResourceCenterId(null);
+                  addLogEntry(
+                    "Recurso editado",
+                    `Se editó "${updated.name}" del centro`,
+                  );
+                }}
+                editOnOpenIndex={editResourceIndex}
+                onClose={() => {
+                  setResourceCenterId(null);
+                  setEditResourceIndex(undefined);
+                }}
+              />
+            );
+          })()}
       </div>
-    </div>
-  );
-}
+    );
+  }
