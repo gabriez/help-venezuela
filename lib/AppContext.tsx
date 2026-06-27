@@ -84,6 +84,12 @@ export interface AppContextValue extends AppState {
 	addLogEntry: (action: string, description: string) => void;
 	resolveReport: (reportId: string) => void;
 	dismissReport: (reportId: string) => void;
+	addReport: (
+		targetType: "center" | "request",
+		targetId: string,
+		targetName: string,
+		reason: string,
+	) => void;
 	login: (username: string, password: string) => boolean;
 	logout: () => void;
 }
@@ -222,6 +228,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
 		[reports, addLogEntry],
 	);
 
+	// ── Add report ───────────────────────────────────────────────
+	const addReport = useCallback(
+		(
+			targetType: "center" | "request",
+			targetId: string,
+			targetName: string,
+			reason: string,
+		) => {
+			const report: ReportEntry = {
+				id: `rpt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+				targetType,
+				targetId,
+				targetName,
+				reason,
+				reportedAt: new Date().toISOString(),
+				status: "pending",
+			};
+			setReports((prev) => [...prev, report]);
+			addLogEntry(
+				"Nuevo reporte",
+				`Se reportó "${targetName}" como: ${reason}`,
+			);
+		},
+		[addLogEntry],
+	);
+
 	return (
 		<AppContext.Provider
 			value={{
@@ -243,6 +275,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 				addLogEntry,
 				resolveReport,
 				dismissReport,
+				addReport,
 				login,
 				logout,
 			}}

@@ -6,113 +6,132 @@ import { EntityType } from "@/types";
 import { useApp } from "@/lib/AppContext";
 
 const ALL_TYPES: readonly EntityType[] = [
-  EntityType.Shelter,
-  EntityType.Hospital,
-  EntityType.Acopio,
-  EntityType.Rescue,
-  EntityType.Food,
-  EntityType.Water,
-  EntityType.Meds,
+	EntityType.Shelter,
+	EntityType.Hospital,
+	EntityType.Acopio,
+	EntityType.Rescue,
+	EntityType.Food,
+	EntityType.Water,
+	EntityType.Meds,
 ];
 
 export function useHomePage() {
-  const { centers, requests, addCenter, addRequest, updateResources } =
-    useApp();
+	const {
+		centers,
+		requests,
+		reports,
+		addCenter,
+		addRequest,
+		addReport,
+		updateResources,
+	} = useApp();
 
-  // ── Filters ──────────────────────────────────────────────────
-  const [visibleTypes, setVisibleTypes] = useState<Set<EntityType>>(
-    new Set(ALL_TYPES),
-  );
+	// ── Filters ──────────────────────────────────────────────────
+	const [visibleTypes, setVisibleTypes] = useState<Set<EntityType>>(
+		new Set(ALL_TYPES),
+	);
 
-  const toggleType = useCallback((type: EntityType) => {
-    setVisibleTypes((prev) => {
-      const next = new Set(prev);
-      if (next.has(type)) next.delete(type);
-      else next.add(type);
-      return next;
-    });
-  }, []);
+	const toggleType = useCallback((type: EntityType) => {
+		setVisibleTypes((prev) => {
+			const next = new Set(prev);
+			if (next.has(type)) next.delete(type);
+			else next.add(type);
+			return next;
+		});
+	}, []);
 
-  // ── Panels ───────────────────────────────────────────────────
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedCenter, setSelectedCenter] = useState<EmergencyEntity | null>(
-    null,
-  );
-  const [formOpen, setFormOpen] = useState(false);
-  const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
-  const [supplyListOpen, setSupplyListOpen] = useState(false);
+	// ── Panels ───────────────────────────────────────────────────
+	const [sidebarOpen, setSidebarOpen] = useState(false);
+	const [selectedCenter, setSelectedCenter] = useState<EmergencyEntity | null>(
+		null,
+	);
+	const [selectedRequest, setSelectedRequest] =
+		useState<HelpRequest | null>(null);
+	const [formOpen, setFormOpen] = useState(false);
+	const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
+	const [supplyListOpen, setSupplyListOpen] = useState(false);
 
-  // ── Handlers ─────────────────────────────────────────────────
-  const handleSubmitCenter = useCallback(
-    (center: EmergencyEntity) => {
-      addCenter(center);
-      setFormOpen(false);
-    },
-    [addCenter],
-  );
+	// ── Handlers ─────────────────────────────────────────────────
+	const handleSubmitCenter = useCallback(
+		(center: EmergencyEntity) => {
+			addCenter(center);
+			setFormOpen(false);
+		},
+		[addCenter],
+	);
 
-  const handleUpdateResources = useCallback(
-    (centerId: string, resources: ResourceItem[]) => {
-      updateResources(centerId, resources);
-    },
-    [updateResources],
-  );
+	const handleUpdateResources = useCallback(
+		(centerId: string, resources: ResourceItem[]) => {
+			updateResources(centerId, resources);
+		},
+		[updateResources],
+	);
 
-  const handleSubmitRequest = useCallback(
-    (request: HelpRequest) => {
-      addRequest(request);
-      setHelpRequestFormOpen(false);
-    },
-    [addRequest],
-  );
+	const handleSubmitRequest = useCallback(
+		(request: HelpRequest) => {
+			addRequest(request);
+			setHelpRequestFormOpen(false);
+		},
+		[addRequest],
+	);
 
-  const handleMarkerSelect = useCallback(
-    (center: EmergencyEntity) => setSelectedCenter(center),
-    [],
-  );
+	const handleMarkerSelect = useCallback(
+		(center: EmergencyEntity) => setSelectedCenter(center),
+		[],
+	);
 
-  // ── Computed ─────────────────────────────────────────────────
-  const [now, setNow] = useState(Date.now);
+	const handleRequestSelect = useCallback(
+		(request: HelpRequest) => setSelectedRequest(request),
+		[],
+	);
 
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(id);
-  }, []);
+	// ── Computed ─────────────────────────────────────────────────
+	const [now, setNow] = useState(Date.now);
 
-  const centerCount = useMemo(
-    () => centers.filter((c) => visibleTypes.has(c.type)).length,
-    [centers, visibleTypes],
-  );
+	useEffect(() => {
+		const id = setInterval(() => setNow(Date.now()), 60000);
+		return () => clearInterval(id);
+	}, []);
 
-  const activeRequests = useMemo(
-    () =>
-      requests.filter((r) => {
-        const age = now - new Date(r.timestamp).getTime();
-        return age < 24 * 60 * 60 * 1000 && visibleTypes.has(r.type);
-      }),
-    [requests, visibleTypes, now],
-  );
+	const centerCount = useMemo(
+		() => centers.filter((c) => visibleTypes.has(c.type)).length,
+		[centers, visibleTypes],
+	);
 
-  return {
-    centers,
-    requests: activeRequests,
-    visibleTypes,
-    toggleType,
-    sidebarOpen,
-    setSidebarOpen,
-    selectedCenter,
-    handleMarkerSelect,
-    closeSheet: () => setSelectedCenter(null),
-    formOpen,
-    setFormOpen,
-    helpRequestFormOpen,
-    setHelpRequestFormOpen,
-    supplyListOpen,
-    setSupplyListOpen,
-    handleSubmitCenter,
-    handleUpdateResources,
-    handleSubmitRequest,
-    centerCount,
-    requestCount: activeRequests.length,
-  };
+	const activeRequests = useMemo(
+		() =>
+			requests.filter((r) => {
+				const age = now - new Date(r.timestamp).getTime();
+				return age < 24 * 60 * 60 * 1000 && visibleTypes.has(r.type);
+			}),
+		[requests, visibleTypes, now],
+	);
+
+	return {
+		centers,
+		requests: activeRequests,
+		reports,
+		visibleTypes,
+		toggleType,
+		sidebarOpen,
+		setSidebarOpen,
+		selectedCenter,
+		selectedRequest,
+		handleMarkerSelect,
+		handleRequestSelect,
+		closeSheet: () => setSelectedCenter(null),
+		closeRequestSheet: () => setSelectedRequest(null),
+		formOpen,
+		setFormOpen,
+		helpRequestFormOpen,
+		setHelpRequestFormOpen,
+		supplyListOpen,
+		setSupplyListOpen,
+		handleSubmitCenter,
+		handleUpdateResources,
+		handleSubmitRequest,
+		addReport,
+		centerCount,
+		requestCount: activeRequests.length,
+	};
 }

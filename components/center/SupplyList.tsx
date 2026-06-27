@@ -223,8 +223,6 @@ flex flex-col
 					)}
 				</div>
 			</div>
-
-
 		</>
 	);
 }

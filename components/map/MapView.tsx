@@ -6,12 +6,15 @@ import "leaflet/dist/leaflet.css";
 import { ENTITY_CONFIGS } from "@/lib/constants";
 import type { EmergencyEntity, EntityConfig, HelpRequest } from "@/types";
 import { EntityType } from "@/types";
+import type { ReportEntry } from "@/types/admin";
 
 interface MapViewProps {
 	centers: EmergencyEntity[];
 	requests: HelpRequest[];
 	visibleTypes: Set<EntityType>;
+	reports: ReportEntry[];
 	onMarkerSelect?: (center: EmergencyEntity) => void;
+	onRequestSelect?: (request: HelpRequest) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -34,59 +37,121 @@ const ENTITY_SVG_ICONS: Record<EntityType, string> = {
  * Circle marker: 36x36px with entity color, white border, centered Lucide icon.
  * Rescue markers get a red glow via box-shadow.
  */
-/** Add a single center marker to the layer group, with click handler. */
-function addCenterMarker(
-  center: EmergencyEntity,
-  markers: L.LayerGroup,
-  visibleTypes: Set<EntityType>,
-  onMarkerSelect?: (center: EmergencyEntity) => void,
-): void {
-  if (!visibleTypes.has(center.type)) return;
-  const config = ENTITY_CONFIGS[center.type];
-  if (!config) return;
-
-  const marker = L.marker([center.lat, center.lng], {
-    icon: createMarkerIcon(center.type, config),
-    zIndexOffset: center.type === EntityType.Rescue ? 1000 : 0,
-  });
-
-  marker.bindTooltip(center.name, {
-    direction: "top",
-    offset: L.point(0, -18),
-    className: "map-tooltip",
-  });
-
-  if (onMarkerSelect) {
-    marker.on("click", function () {
-      onMarkerSelect(center);
-    });
-  }
-
-  markers.addLayer(marker);
+/** Check if an entity has a pending report. */
+function hasPendingReport(
+	reports: ReportEntry[],
+	targetId: string,
+): boolean {
+	return reports.some((r) => r.targetId === targetId && r.status === "pending");
 }
 
-function createMarkerIcon(type: EntityType, config: EntityConfig): L.DivIcon {
+/** Add a single center marker to the layer group, with click handler. */
+function addCenterMarker(
+	center: EmergencyEntity,
+	markers: L.LayerGroup,
+	visibleTypes: Set<EntityType>,
+	reports: ReportEntry[],
+	onMarkerSelect?: (center: EmergencyEntity) => void,
+): void {
+	if (!visibleTypes.has(center.type)) return;
+	const config = ENTITY_CONFIGS[center.type];
+	if (!config) return;
+
+	const reported = hasPendingReport(reports, center.id);
+
+	const marker = L.marker([center.lat, center.lng], {
+		icon: createMarkerIcon(center.type, config, reported),
+		zIndexOffset: center.type === EntityType.Rescue ? 1000 : 0,
+	});
+
+	marker.bindTooltip(center.name, {
+		direction: "top",
+		offset: L.point(0, -18),
+		className: "map-tooltip",
+	});
+
+	if (onMarkerSelect) {
+		marker.on("click", function () {
+			onMarkerSelect(center);
+		});
+	}
+
+	markers.addLayer(marker);
+}
+
+/** Add a single request marker to the layer group, with click handler. */
+function addRequestMarker(
+	req: HelpRequest,
+	markers: L.LayerGroup,
+	visibleTypes: Set<EntityType>,
+	reports: ReportEntry[],
+	onRequestSelect?: (request: HelpRequest) => void,
+): void {
+	if (!visibleTypes.has(req.type)) return;
+	const config = ENTITY_CONFIGS[req.type];
+	if (!config) return;
+
+	const reported = hasPendingReport(reports, req.id);
+	const marker = L.marker([req.lat, req.lng], {
+		icon: createMarkerIcon(req.type, config, reported),
+		zIndexOffset: req.type === EntityType.Rescue ? 1000 : 0,
+	});
+
+	marker.bindTooltip(req.title, {
+		direction: "top",
+		offset: L.point(0, -18),
+		className: "map-tooltip",
+	});
+
+	if (onRequestSelect) {
+		marker.on("click", function () {
+			onRequestSelect(req);
+		});
+	}
+
+	markers.addLayer(marker);
+}
+
+function createMarkerIcon(
+	type: EntityType,
+	config: EntityConfig,
+	hasReport?: boolean,
+): L.DivIcon {
 	const isRescue = type === EntityType.Rescue;
+	const warningBadge = hasReport
+		? `<span style="
+        position:absolute;top:-6px;right:-6px;
+        width:18px;height:18px;
+        border-radius:50%;
+        background:#ef4444;
+        border:2px solid white;
+        display:flex;align-items:center;justify-content:center;
+        font-size:10px;line-height:1;
+      ">⚠️</span>`
+		: "";
 	return L.divIcon({
-		className: "", // clear Leaflet default classes
+		className: "",
 		html: `<div style="
-      width:36px;height:36px;
-      border-radius:50%;
-      background:${config.color};
-      border:2px solid white;
-      display:flex;align-items:center;justify-content:center;
-      ${isRescue ? "box-shadow:0 0 12px rgba(239,68,68,0.8);" : ""}
-    ">${ENTITY_SVG_ICONS[type]}</div>`,
+          position:relative;
+          width:36px;height:36px;
+          border-radius:50%;
+          background:${config.color};
+          border:2px solid white;
+          display:flex;align-items:center;justify-content:center;
+          ${isRescue ? "box-shadow:0 0 12px rgba(239,68,68,0.8);" : ""}
+        ">${ENTITY_SVG_ICONS[type]}${warningBadge}</div>`,
 		iconSize: [36, 36],
 		iconAnchor: [18, 18],
 	});
 }
 
 export default function MapView({
-	centers,
-	requests,
-	visibleTypes,
-	onMarkerSelect,
+centers,
+requests,
+visibleTypes,
+reports,
+onMarkerSelect,
+onRequestSelect,
 }: MapViewProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const mapRef = useRef<L.Map | null>(null);
@@ -125,39 +190,14 @@ export default function MapView({
 
 		markers.clearLayers();
 
-		const addMarker = (
-			lat: number,
-			lng: number,
-			type: EntityType,
-			label: string,
-		) => {
-			if (!visibleTypes.has(type)) return;
-
-			const config = ENTITY_CONFIGS[type];
-			if (!config) return;
-
-			const marker = L.marker([lat, lng], {
-				icon: createMarkerIcon(type, config),
-				zIndexOffset: type === EntityType.Rescue ? 1000 : 0,
-			});
-
-			marker.bindTooltip(label, {
-				direction: "top",
-				offset: L.point(0, -18),
-				className: "map-tooltip",
-			});
-
-			markers.addLayer(marker);
-		};
-
 		for (const center of centers) {
-			addCenterMarker(center, markers, visibleTypes, onMarkerSelect);
+			addCenterMarker(center, markers, visibleTypes, reports, onMarkerSelect);
 		}
 
 		for (const req of requests) {
-			addMarker(req.lat, req.lng, req.type, req.title);
+			addRequestMarker(req, markers, visibleTypes, reports, onRequestSelect);
 		}
-	}, [centers, requests, visibleTypes]);
+	}, [centers, requests, visibleTypes, reports]);
 
 	return <div ref={containerRef} className="absolute inset-0 z-1" />;
 }

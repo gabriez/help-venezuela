@@ -9,6 +9,7 @@ import CenterSheet from "@/components/center/CenterSheet";
 import CenterForm from "@/components/center/CenterForm";
 import SupplyList from "@/components/center/SupplyList";
 import HelpRequestForm from "@/components/request/HelpRequestForm";
+import RequestSheet from "@/components/request/RequestSheet";
 import { useHomePage } from "@/lib/useHomePage";
 
 const MapView = dynamic(() => import("@/components/map/MapView"), {
@@ -26,13 +27,17 @@ export default function HomePage() {
   const {
     centers,
     requests,
+    reports,
     visibleTypes,
     toggleType,
     sidebarOpen,
     setSidebarOpen,
     selectedCenter,
+    selectedRequest,
     handleMarkerSelect,
+    handleRequestSelect,
     closeSheet,
+    closeRequestSheet,
     formOpen,
     setFormOpen,
     helpRequestFormOpen,
@@ -81,7 +86,9 @@ export default function HomePage() {
             centers={centers}
             requests={requests}
             visibleTypes={visibleTypes}
+            reports={reports}
             onMarkerSelect={handleMarkerSelect}
+            onRequestSelect={handleRequestSelect}
           />
         </div>
       </div>
@@ -91,6 +98,13 @@ export default function HomePage() {
           center={selectedCenter}
           onClose={closeSheet}
           onUpdateResources={handleUpdateResources}
+        />
+      )}
+
+      {selectedRequest && (
+        <RequestSheet
+          request={selectedRequest}
+          onClose={closeRequestSheet}
         />
       )}
 

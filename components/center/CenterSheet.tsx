@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { X, Phone, MapPin, Clock, PackagePlus } from "lucide-react";
+import { X, Phone, MapPin, Clock, PackagePlus, AlertTriangle } from "lucide-react";
+import { useApp } from "@/lib/AppContext";
 import { ENTITY_CONFIGS } from "@/lib/constants";
 import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
 import type { EmergencyEntity, ResourceItem } from "@/types";
@@ -45,11 +46,16 @@ const STATUS_BADGE: Record<
 };
 
 export default function CenterSheet({
-	center,
-	onClose,
-	onUpdateResources,
+center,
+onClose,
+onUpdateResources,
 }: CenterSheetProps) {
-	const [resourceModalOpen, setResourceModalOpen] = useState(false);
+const { addReport } = useApp();
+const [resourceModalOpen, setResourceModalOpen] = useState(false);
+const [showReport, setShowReport] = useState(false);
+const [reportReason, setReportReason] = useState<string | null>(null);
+const [customReason, setCustomReason] = useState("");
+const [reportDone, setReportDone] = useState(false);
 
 	const config = ENTITY_CONFIGS[center.type];
 	const isHospital = center.type === "hospital";
@@ -246,14 +252,13 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 
 				{/* Footer actions */}
 				<div className="flex items-center gap-2 px-4 py-3 border-t border-outline-variant shrink-0">
-					{/* <button className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-sm text-on-surface-variant font-medium hover:bg-surface-container-high">
-						<Flag size={16} />
+					<button
+						onClick={() => setShowReport(true)}
+						className="flex items-center gap-2 h-10 px-4 rounded-lg bg-error/15 text-error text-sm font-semibold hover:bg-error/25"
+					>
+						<AlertTriangle size={16} />
 						Reportar
-					</button> */}
-					{/* <button className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container text-sm text-on-surface-variant font-medium hover:bg-surface-container-high">
-						<Share2 size={16} />
-						Compartir
-					</button> */}
+					</button>
 				</div>
 			</div>
 
@@ -266,7 +271,116 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 				onClose={() => setResourceModalOpen(false)}
 			/>
 
+			{/* Report modal */}
+			{showReport && (
+				<>
+					<div
+						className="fixed inset-0 z-[200] bg-black/60"
+						onClick={() => setShowReport(false)}
+					/>
 
+					<div className="fixed inset-0 z-[210] flex items-center justify-center p-4">
+						<div className="w-full max-w-sm bg-surface-container-low border border-outline-variant rounded-2xl overflow-hidden">
+							{reportDone ? (
+								<div className="p-6 text-center space-y-4">
+									<p className="text-on-surface font-semibold">
+										Reporte enviado
+									</p>
+									<p className="text-sm text-on-surface-variant">
+										Un moderador va a revisarlo.
+									</p>
+									<button
+										onClick={() => {
+											setShowReport(false);
+											setReportDone(false);
+											setReportReason(null);
+											setCustomReason("");
+										}}
+										className="h-12 px-6 rounded-lg bg-primary text-on-primary font-semibold text-sm"
+									>
+										Cerrar
+									</button>
+								</div>
+							) : (
+								<>
+									<div className="px-5 py-4 border-b border-outline-variant">
+										<h3 className="font-heading text-headline-sm text-on-surface">
+											Reportar centro
+										</h3>
+										<p className="text-sm text-on-surface-variant mt-1">
+											¿Por qué estás reportando este centro?
+										</p>
+									</div>
+
+									<div className="px-5 py-4 space-y-2">
+										{[
+											"Información falsa",
+											"Ya no existe / no operativo",
+											"Ubicación incorrecta",
+											"Otro",
+										].map((reason) => (
+											<button
+												key={reason}
+												onClick={() => setReportReason(reason)}
+												className={`w-full text-left px-4 py-3 rounded-lg text-sm font-semibold transition-none ${
+													reportReason === reason
+														? "bg-error/15 text-error"
+														: "bg-surface-container text-on-surface hover:bg-surface-container-high"
+												}`}
+											>
+												{reason}
+											</button>
+										))}
+
+										{reportReason === "Otro" && (
+											<textarea
+												value={customReason}
+												onChange={(e) => setCustomReason(e.target.value)}
+												placeholder="Describí el problema..."
+												rows={2}
+												className="w-full px-3 py-2 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm resize-none"
+											/>
+										)}
+									</div>
+
+									<div className="flex items-center gap-3 px-5 py-4 border-t border-outline-variant">
+										<button
+											onClick={() => setShowReport(false)}
+											className="flex-1 h-12 rounded-lg bg-surface-container text-on-surface-variant font-semibold text-sm hover:bg-surface-container-high"
+										>
+											Cancelar
+										</button>
+										<button
+											onClick={() => {
+												const reason =
+													reportReason === "Otro"
+														? customReason
+														: reportReason;
+												if (!reason?.trim()) return;
+												addReport(
+													"center",
+													center.id,
+													center.name,
+													reason.trim(),
+												);
+												setReportDone(true);
+											}}
+											disabled={
+												!reportReason ||
+												(reportReason === "Otro" &&
+													!customReason.trim())
+											}
+											className="flex-1 h-12 rounded-lg bg-error text-on-error font-semibold text-sm hover:bg-error/90 disabled:opacity-50"
+										>
+											Enviar reporte
+										</button>
+									</div>
+								</>
+							)}
+						</div>
+					</div>
+				</>
+			)}
 		</>
 	);
 }
