@@ -117,7 +117,11 @@ export default function HomePage() {
     setHelpRequestFormOpen,
     supplyListOpen,
     setSupplyListOpen,
+    editingCenter,
     handleSubmitCenter,
+    handleEditCenter,
+    handleSubmitEditCenter,
+    handleCloseForm,
     handleUpdateResources,
     handleSubmitRequest,
     handleSearchGlobal,
@@ -174,6 +178,7 @@ export default function HomePage() {
             center={selectedCenter}
             onClose={closeSheet}
             onUpdateResources={handleUpdateResources}
+            onEditCenter={handleEditCenter}
           />
         )}
 
@@ -183,8 +188,9 @@ export default function HomePage() {
 
         <CenterForm
           open={formOpen}
-          onClose={() => setFormOpen(false)}
-          onSubmit={handleSubmitCenter}
+          onClose={handleCloseForm}
+          onSubmit={editingCenter ? handleSubmitEditCenter : handleSubmitCenter}
+          initialCenter={editingCenter ?? undefined}
         />
 
         <HelpRequestForm

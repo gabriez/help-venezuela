@@ -51,6 +51,7 @@ function AppContextBridge({ children }: { children: ReactNode }) {
 		centers,
 		publishCenter,
 		removeCenter: removeCenterFromHook,
+		updateCenter: updateCenterFromHook,
 		updateCenterResources,
 	} = useCenters();
 	const {
@@ -67,10 +68,9 @@ function AppContextBridge({ children }: { children: ReactNode }) {
 	);
 
 	const updateCenter = useCallback(
-		(_id: string, _updates: Partial<EmergencyEntity>) => {
-			// TODO: RNF-XX — update in Supabase
-		},
-		[],
+		(id: string, updates: Partial<EmergencyEntity>) =>
+			updateCenterFromHook(id, updates),
+		[updateCenterFromHook],
 	);
 
 	const removeCenter = useCallback(

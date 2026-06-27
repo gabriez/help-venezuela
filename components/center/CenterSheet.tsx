@@ -19,6 +19,7 @@ interface CenterSheetProps {
   center: EmergencyEntity;
   onClose: () => void;
   onUpdateResources: (centerId: string, resources: ResourceItem[]) => void;
+  onEditCenter?: (center: EmergencyEntity) => void;
 }
 
 function formatTimestamp(iso: string): string {
@@ -51,6 +52,7 @@ export default function CenterSheet({
   center,
   onClose,
   onUpdateResources,
+  onEditCenter,
 }: CenterSheetProps) {
   const { addReport } = useApp();
   const [resourceModalOpen, setResourceModalOpen] = useState(false);
@@ -63,7 +65,8 @@ export default function CenterSheet({
   const [reportDone, setReportDone] = useState(false);
 
   const config = ENTITY_CONFIGS[center.type];
-  const isHospital = center.type === "hospital";
+  const showBeds =
+    center.type === "hospital" || center.type === "shelter";
   const resources = center.resources ?? [];
 
   const handleAddResource = (newRes: ResourceItem) => {
@@ -169,8 +172,8 @@ export default function CenterSheet({
             </div>
           </div>
 
-          {/* Hospital-only fields */}
-          {isHospital &&
+          {/* Beds section (hospital / shelter) */}
+          {showBeds &&
             (center.injuredCount !== undefined ||
               center.availableBeds !== undefined) && (
               <div className="grid grid-cols-2 gap-3">
@@ -180,7 +183,9 @@ export default function CenterSheet({
                       {center.injuredCount}
                     </div>
                     <div className="text-xs text-on-surface-variant mt-1">
-                      Heridos atendidos
+                      {center.type === "hospital"
+                        ? "Heridos atendidos"
+                        : "Camas ocupadas"}
                     </div>
                   </div>
                 )}
@@ -296,6 +301,12 @@ export default function CenterSheet({
 
         {/* Footer actions */}
         <div className="flex items-center gap-2 px-4 py-3 border-t border-outline-variant shrink-0">
+          <button
+            onClick={() => onEditCenter?.(center)}
+            className="flex items-center gap-2 h-10 px-4 rounded-lg bg-primary/15 text-primary text-sm font-semibold hover:bg-primary/25"
+          >
+            Editar
+          </button>
           <button
             onClick={() => setShowReport(true)}
             className="flex items-center gap-2 h-10 px-4 rounded-lg bg-error/15 text-error text-sm font-semibold hover:bg-error/25"

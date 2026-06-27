@@ -1,201 +1,231 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
-import type { EmergencyEntity, HelpRequest, ResourceItem } from "@/types";
-import { EntityType } from "@/types";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useApp } from "@/lib/AppContext";
 import type { GeocodeResult } from "@/lib/geocode";
+import type { EmergencyEntity, HelpRequest, ResourceItem } from "@/types";
+import { EntityType } from "@/types";
 
 const ALL_TYPES: readonly EntityType[] = [
-	EntityType.Shelter,
-	EntityType.Hospital,
-	EntityType.Acopio,
-	EntityType.Rescue,
-	EntityType.Food,
-	EntityType.Water,
-	EntityType.Meds,
+  EntityType.Shelter,
+  EntityType.Hospital,
+  EntityType.Acopio,
+  EntityType.Rescue,
+  EntityType.Food,
+  EntityType.Water,
+  EntityType.Meds,
 ];
 
 export function useHomePage() {
-	const {
-		centers,
-		requests,
-		reports,
-		addCenter,
-		addRequest,
-		addReport,
-		updateResources,
-	} = useApp();
+  const {
+    centers,
+    requests,
+    reports,
+    addCenter,
+    updateCenter,
+    addRequest,
+    addReport,
+    updateResources,
+  } = useApp();
 
-	// ── Filters ──────────────────────────────────────────────────
-	const [visibleTypes, setVisibleTypes] = useState<Set<EntityType>>(
-		new Set(ALL_TYPES),
-	);
+  // ── Filters ──────────────────────────────────────────────────
+  const [visibleTypes, setVisibleTypes] = useState<Set<EntityType>>(
+    new Set(ALL_TYPES),
+  );
 
-	const toggleType = useCallback((type: EntityType) => {
-		setVisibleTypes((prev) => {
-			const next = new Set(prev);
-			if (next.has(type)) next.delete(type);
-			else next.add(type);
-			return next;
-		});
-	}, []);
+  const toggleType = useCallback((type: EntityType) => {
+    setVisibleTypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(type)) next.delete(type);
+      else next.add(type);
+      return next;
+    });
+  }, []);
 
-	// ── Panels ───────────────────────────────────────────────────
-	const [sidebarOpen, setSidebarOpen] = useState(false);
-	const [selectedCenterId, setSelectedCenterId] = useState<string | null>(null);
-	const selectedCenter = useMemo(
-		() =>
-			selectedCenterId
-				? (centers.find((c) => c.id === selectedCenterId) ?? null)
-				: null,
-		[centers, selectedCenterId],
-	);
-	const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
-		null,
-	);
-	const selectedRequest = useMemo(
-		() =>
-			selectedRequestId
-				? (requests.find((r) => r.id === selectedRequestId) ?? null)
-				: null,
-		[requests, selectedRequestId],
-	);
-	const [formOpen, setFormOpen] = useState(false);
-	const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
-	const [supplyListOpen, setSupplyListOpen] = useState(false);
+  // ── Panels ───────────────────────────────────────────────────
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedCenterId, setSelectedCenterId] = useState<string | null>(null);
+  const selectedCenter = useMemo(
+    () =>
+      selectedCenterId
+        ? (centers.find((c) => c.id === selectedCenterId) ?? null)
+        : null,
+    [centers, selectedCenterId],
+  );
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
+    null,
+  );
+  const selectedRequest = useMemo(
+    () =>
+      selectedRequestId
+        ? (requests.find((r) => r.id === selectedRequestId) ?? null)
+        : null,
+    [requests, selectedRequestId],
+  );
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingCenter, setEditingCenter] = useState<EmergencyEntity | null>(
+    null,
+  );
+  const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
+  const [supplyListOpen, setSupplyListOpen] = useState(false);
 
-	// ── Handlers ─────────────────────────────────────────────────
-	const handleSubmitCenter = useCallback(
-		(center: EmergencyEntity) => {
-			addCenter(center);
-			setFormOpen(false);
-		},
-		[addCenter],
-	);
+  // ── Handlers ─────────────────────────────────────────────────
+  const handleSubmitCenter = useCallback(
+    (center: EmergencyEntity) => {
+      addCenter(center);
+      setFormOpen(false);
+    },
+    [addCenter],
+  );
 
-	const handleUpdateResources = useCallback(
-		(centerId: string, resources: ResourceItem[]) => {
-			updateResources(centerId, resources);
-		},
-		[updateResources],
-	);
+  const handleEditCenter = useCallback((center: EmergencyEntity) => {
+    setEditingCenter(center);
+    setSelectedCenterId(null);
+    setFormOpen(true);
+  }, []);
 
-	const handleSubmitRequest = useCallback(
-		(request: HelpRequest) => {
-			addRequest(request);
-			setHelpRequestFormOpen(false);
-		},
-		[addRequest],
-	);
+  const handleSubmitEditCenter = useCallback(
+    (center: EmergencyEntity) => {
+      if (editingCenter) {
+        updateCenter(center.id, center);
+        setEditingCenter(null);
+        setFormOpen(false);
+      } else {
+        addCenter(center);
+        setFormOpen(false);
+      }
+    },
+    [editingCenter, updateCenter, addCenter],
+  );
 
-	const handleMarkerSelect = useCallback(
-		(center: EmergencyEntity) => setSelectedCenterId(center.id),
-		[],
-	);
+  const handleCloseForm = useCallback(() => {
+    setFormOpen(false);
+    setEditingCenter(null);
+  }, []);
 
-	const handleRequestSelect = useCallback(
-		(request: HelpRequest) => setSelectedRequestId(request.id),
-		[],
-	);
+  const handleUpdateResources = useCallback(
+    (centerId: string, resources: ResourceItem[]) => {
+      updateResources(centerId, resources);
+    },
+    [updateResources],
+  );
 
-	// ── Map focus control (centers, flies, or fits to location) ──
-	/**
-	 * focusCoords: cuando cambia, el MapView reacciona moviendo el mapa.
-	 * - lat/lng: siempre presente, coordenadas destino
-	 * - bounds: opcional. Si existe, MapView hace fitBounds() en vez de flyTo()
-	 *
-	 * Se usa desde:
-	 * - handleSearchGlobal — búsqueda por lugar (boundingbox opcional)
-	 * - handleSupplyListCenterSelect — click en un centro desde la lista de suministros
-	 */
-	const [focusCoords, setFocusCoords] = useState<{
-		lat: number;
-		lng: number;
-		bounds?: [number, number, number, number];
-	} | null>(null);
+  const handleSubmitRequest = useCallback(
+    (request: HelpRequest) => {
+      addRequest(request);
+      setHelpRequestFormOpen(false);
+    },
+    [addRequest],
+  );
 
-	/**
-	 * handleSearchGlobal: cuando el usuario busca un lugar desde el panel
-	 * de filtros y selecciona un resultado.
-	 *
-	 * Si el resultado tiene boundingbox, lo pasamos para que MapView
-	 * haga fitBounds (muestra el área completa). Si no, solo las
-	 * coordenadas y el mapa hace flyTo con zoom 14.
-	 */
-	const handleSearchGlobal = useCallback(
-		(result: GeocodeResult) => {
-			setFocusCoords({
-				lat: result.lat,
-				lng: result.lng,
-				bounds: result.boundingbox,
-			});
-		},
-		[],
-	);
+  const handleMarkerSelect = useCallback(
+    (center: EmergencyEntity) => setSelectedCenterId(center.id),
+    [],
+  );
 
-	const handleSupplyListCenterSelect = useCallback(
-		(center: EmergencyEntity) => {
-			setSelectedCenterId(center.id);
-			setFocusCoords({ lat: center.lat, lng: center.lng });
-			setSupplyListOpen(false);
-		},
-		[],
-	);
+  const handleRequestSelect = useCallback(
+    (request: HelpRequest) => setSelectedRequestId(request.id),
+    [],
+  );
 
-	// ── Computed ─────────────────────────────────────────────────
-	const [now, setNow] = useState(Date.now);
+  // ── Map focus control (centers, flies, or fits to location) ──
+  /**
+   * focusCoords: cuando cambia, el MapView reacciona moviendo el mapa.
+   * - lat/lng: siempre presente, coordenadas destino
+   * - bounds: opcional. Si existe, MapView hace fitBounds() en vez de flyTo()
+   *
+   * Se usa desde:
+   * - handleSearchGlobal — búsqueda por lugar (boundingbox opcional)
+   * - handleSupplyListCenterSelect — click en un centro desde la lista de suministros
+   */
+  const [focusCoords, setFocusCoords] = useState<{
+    lat: number;
+    lng: number;
+    bounds?: [number, number, number, number];
+  } | null>(null);
 
-	useEffect(() => {
-		const id = setInterval(() => setNow(Date.now()), 60000);
-		return () => clearInterval(id);
-	}, []);
+  /**
+   * handleSearchGlobal: cuando el usuario busca un lugar desde el panel
+   * de filtros y selecciona un resultado.
+   *
+   * Si el resultado tiene boundingbox, lo pasamos para que MapView
+   * haga fitBounds (muestra el área completa). Si no, solo las
+   * coordenadas y el mapa hace flyTo con zoom 14.
+   */
+  const handleSearchGlobal = useCallback((result: GeocodeResult) => {
+    setFocusCoords({
+      lat: result.lat,
+      lng: result.lng,
+      bounds: result.boundingbox,
+    });
+  }, []);
 
-	const centerCount = useMemo(
-		() => centers.filter((c) => visibleTypes.has(c.type)).length,
-		[centers, visibleTypes],
-	);
+  const handleSupplyListCenterSelect = useCallback(
+    (center: EmergencyEntity) => {
+      setSelectedCenterId(center.id);
+      setFocusCoords({ lat: center.lat, lng: center.lng });
+      setSupplyListOpen(false);
+    },
+    [],
+  );
 
-	const activeRequests = useMemo(
-		() =>
-			requests.filter((r) => {
-				const age = now - new Date(r.timestamp).getTime();
-				return age < 24 * 60 * 60 * 1000 && visibleTypes.has(r.type);
-			}),
-		[requests, visibleTypes, now],
-	);
+  // ── Computed ─────────────────────────────────────────────────
+  const [now, setNow] = useState(Date.now);
 
-	return {
-		centers,
-		requests: activeRequests,
-		reports,
-		visibleTypes,
-		toggleType,
-		sidebarOpen,
-		setSidebarOpen,
-		selectedCenter,
-		selectedRequest,
-		handleMarkerSelect,
-		handleRequestSelect,
-		closeSheet: () => {
-			setSelectedCenterId(null);
-			setFocusCoords(null);
-		},
-		closeRequestSheet: () => setSelectedRequestId(null),
-		formOpen,
-		setFormOpen,
-		helpRequestFormOpen,
-		setHelpRequestFormOpen,
-		supplyListOpen,
-		setSupplyListOpen,
-		handleSubmitCenter,
-		handleUpdateResources,
-		handleSubmitRequest,
-		addReport,
-		focusCoords,
-		handleSearchGlobal,
-		handleSupplyListCenterSelect,
-		centerCount,
-		requestCount: activeRequests.length,
-	};
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  const centerCount = useMemo(
+    () => centers.filter((c) => visibleTypes.has(c.type)).length,
+    [centers, visibleTypes],
+  );
+
+  const activeRequests = useMemo(
+    () =>
+      requests.filter((r) => {
+        const age = now - new Date(r.timestamp).getTime();
+        return age < 24 * 60 * 60 * 1000 && visibleTypes.has(r.type);
+      }),
+    [requests, visibleTypes, now],
+  );
+
+  return {
+    centers,
+    requests: activeRequests,
+    reports,
+    visibleTypes,
+    toggleType,
+    sidebarOpen,
+    setSidebarOpen,
+    selectedCenter,
+    selectedRequest,
+    handleMarkerSelect,
+    handleRequestSelect,
+    closeSheet: () => {
+      setSelectedCenterId(null);
+      setFocusCoords(null);
+    },
+    closeRequestSheet: () => setSelectedRequestId(null),
+    formOpen,
+    setFormOpen,
+    editingCenter,
+    helpRequestFormOpen,
+    setHelpRequestFormOpen,
+    supplyListOpen,
+    setSupplyListOpen,
+    handleSubmitCenter,
+    handleEditCenter,
+    handleSubmitEditCenter,
+    handleCloseForm,
+    handleUpdateResources,
+    handleSubmitRequest,
+    addReport,
+    focusCoords,
+    handleSearchGlobal,
+    handleSupplyListCenterSelect,
+    centerCount,
+    requestCount: activeRequests.length,
+  };
 }
