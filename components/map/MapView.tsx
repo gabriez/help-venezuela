@@ -34,6 +34,37 @@ const ENTITY_SVG_ICONS: Record<EntityType, string> = {
  * Circle marker: 36x36px with entity color, white border, centered Lucide icon.
  * Rescue markers get a red glow via box-shadow.
  */
+/** Add a single center marker to the layer group, with click handler. */
+function addCenterMarker(
+  center: EmergencyEntity,
+  markers: L.LayerGroup,
+  visibleTypes: Set<EntityType>,
+  onMarkerSelect?: (center: EmergencyEntity) => void,
+): void {
+  if (!visibleTypes.has(center.type)) return;
+  const config = ENTITY_CONFIGS[center.type];
+  if (!config) return;
+
+  const marker = L.marker([center.lat, center.lng], {
+    icon: createMarkerIcon(center.type, config),
+    zIndexOffset: center.type === EntityType.Rescue ? 1000 : 0,
+  });
+
+  marker.bindTooltip(center.name, {
+    direction: "top",
+    offset: L.point(0, -18),
+    className: "map-tooltip",
+  });
+
+  if (onMarkerSelect) {
+    marker.on("click", function () {
+      onMarkerSelect(center);
+    });
+  }
+
+  markers.addLayer(marker);
+}
+
 function createMarkerIcon(type: EntityType, config: EntityConfig): L.DivIcon {
 	const isRescue = type === EntityType.Rescue;
 	return L.divIcon({
@@ -120,26 +151,7 @@ export default function MapView({
 		};
 
 		for (const center of centers) {
-			if (!visibleTypes.has(center.type)) continue;
-			const config = ENTITY_CONFIGS[center.type];
-			if (!config) continue;
-
-			const marker = L.marker([center.lat, center.lng], {
-				icon: createMarkerIcon(center.type, config),
-				zIndexOffset: center.type === EntityType.Rescue ? 1000 : 0,
-			});
-
-			marker.bindTooltip(center.name, {
-				direction: "top",
-				offset: L.point(0, -18),
-				className: "map-tooltip",
-			});
-
-			if (onMarkerSelect) {
-				marker.on("click", () => onMarkerSelect(center));
-			}
-
-			markers.addLayer(marker);
+			addCenterMarker(center, markers, visibleTypes, onMarkerSelect);
 		}
 
 		for (const req of requests) {

@@ -1,0 +1,118 @@
+"use client";
+
+import { useState, useMemo, useCallback, useEffect } from "react";
+import type { EmergencyEntity, HelpRequest, ResourceItem } from "@/types";
+import { EntityType } from "@/types";
+import { useApp } from "@/lib/AppContext";
+
+const ALL_TYPES: readonly EntityType[] = [
+  EntityType.Shelter,
+  EntityType.Hospital,
+  EntityType.Acopio,
+  EntityType.Rescue,
+  EntityType.Food,
+  EntityType.Water,
+  EntityType.Meds,
+];
+
+export function useHomePage() {
+  const { centers, requests, addCenter, addRequest, updateResources } =
+    useApp();
+
+  // ── Filters ──────────────────────────────────────────────────
+  const [visibleTypes, setVisibleTypes] = useState<Set<EntityType>>(
+    new Set(ALL_TYPES),
+  );
+
+  const toggleType = useCallback((type: EntityType) => {
+    setVisibleTypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(type)) next.delete(type);
+      else next.add(type);
+      return next;
+    });
+  }, []);
+
+  // ── Panels ───────────────────────────────────────────────────
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedCenter, setSelectedCenter] = useState<EmergencyEntity | null>(
+    null,
+  );
+  const [formOpen, setFormOpen] = useState(false);
+  const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
+  const [supplyListOpen, setSupplyListOpen] = useState(false);
+
+  // ── Handlers ─────────────────────────────────────────────────
+  const handleSubmitCenter = useCallback(
+    (center: EmergencyEntity) => {
+      addCenter(center);
+      setFormOpen(false);
+    },
+    [addCenter],
+  );
+
+  const handleUpdateResources = useCallback(
+    (centerId: string, resources: ResourceItem[]) => {
+      updateResources(centerId, resources);
+    },
+    [updateResources],
+  );
+
+  const handleSubmitRequest = useCallback(
+    (request: HelpRequest) => {
+      addRequest(request);
+      setHelpRequestFormOpen(false);
+    },
+    [addRequest],
+  );
+
+  const handleMarkerSelect = useCallback(
+    (center: EmergencyEntity) => setSelectedCenter(center),
+    [],
+  );
+
+  // ── Computed ─────────────────────────────────────────────────
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, []);
+
+  const centerCount = useMemo(
+    () => centers.filter((c) => visibleTypes.has(c.type)).length,
+    [centers, visibleTypes],
+  );
+
+  const activeRequests = useMemo(
+    () =>
+      requests.filter((r) => {
+        const age = now - new Date(r.timestamp).getTime();
+        return age < 24 * 60 * 60 * 1000 && visibleTypes.has(r.type);
+      }),
+    [requests, visibleTypes, now],
+  );
+
+  return {
+    centers,
+    requests: activeRequests,
+    visibleTypes,
+    toggleType,
+    sidebarOpen,
+    setSidebarOpen,
+    selectedCenter,
+    handleMarkerSelect,
+    closeSheet: () => setSelectedCenter(null),
+    formOpen,
+    setFormOpen,
+    helpRequestFormOpen,
+    setHelpRequestFormOpen,
+    supplyListOpen,
+    setSupplyListOpen,
+    handleSubmitCenter,
+    handleUpdateResources,
+    handleSubmitRequest,
+    centerCount,
+    requestCount: activeRequests.length,
+  };
+}

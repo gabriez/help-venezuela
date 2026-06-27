@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, Phone, MapPin, Clock, PackagePlus } from "lucide-react";
 import { ENTITY_CONFIGS } from "@/lib/constants";
+import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
 import type { EmergencyEntity, ResourceItem } from "@/types";
 import ResourceModal from "@/components/center/ResourceModal";
 
@@ -12,8 +13,6 @@ interface CenterSheetProps {
 	onUpdateResources: (centerId: string, resources: ResourceItem[]) => void;
 }
 
-const TTL_MS = 15 * 60 * 1000; // 15 minutes
-
 function formatTimestamp(iso: string): string {
 	const d = new Date(iso);
 	return d.toLocaleString("es-VE", {
@@ -22,23 +21,6 @@ function formatTimestamp(iso: string): string {
 		hour: "2-digit",
 		minute: "2-digit",
 	});
-}
-
-function timeAgo(iso: string): string {
-	const diff = Date.now() - new Date(iso).getTime();
-	const mins = Math.floor(diff / 60000);
-	if (mins < 1) return "ahora";
-	if (mins < 60) return `hace ${mins} min`;
-	const hrs = Math.floor(mins / 60);
-	return `hace ${hrs}h`;
-}
-
-/** Resolve display status considering the 15min TTL. */
-function resolveStatus(res: ResourceItem): ResourceItem["status"] {
-	if (res.status === "covered") return "covered";
-	const age = Date.now() - new Date(res.timestamp).getTime();
-	if (age > TTL_MS) return "unconfirmed";
-	return res.status;
 }
 
 const STATUS_BADGE: Record<
@@ -107,7 +89,7 @@ fixed z-[120] bg-surface-container-low border-outline-variant
           md:top-0 md:right-0 md:left-auto md:h-full md:w-[380px] md:border-l
           bottom-0 left-0 right-0 h-full max-h-full rounded-t-2xl md:rounded-t-none
           flex flex-col
-          animate-in-up
+          animate-hv-slide-up
         `}
 			>
 				{/* Pull handle — mobile only */}
@@ -232,7 +214,7 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 						) : (
 							<div className="space-y-1.5">
 								{resources.map((res, i) => {
-									const displayStatus = resolveStatus(res);
+									const displayStatus = resolveResourceStatus(res);
 									const badge = STATUS_BADGE[displayStatus];
 									return (
 										<button
@@ -245,7 +227,7 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 													{res.name}
 												</span>
 												<span className="block text-xs text-on-surface-variant mt-0.5">
-													{timeAgo(res.timestamp)}
+													{resourceTimeAgo(res.timestamp)}
 												</span>
 											</div>
 											<span
@@ -284,32 +266,7 @@ fixed z-[120] bg-surface-container-low border-outline-variant
 				onClose={() => setResourceModalOpen(false)}
 			/>
 
-			<style jsx>{`
-        .animate-in-up {
-          animation: slideUp 0.2s ease-out;
-        }
-        @keyframes slideUp {
-          from {
-            transform: translateY(100%);
-          }
-          to {
-            transform: translateY(0);
-          }
-        }
-        @media (min-width: 768px) {
-          .animate-in-up {
-            animation: slideIn 0.15s ease-out;
-          }
-          @keyframes slideIn {
-            from {
-              transform: translateX(100%);
-            }
-            to {
-              transform: translateX(0);
-            }
-          }
-        }
-      `}</style>
+
 		</>
 	);
 }

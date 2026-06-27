@@ -17,6 +17,12 @@ export const SUPPLY_SUMMARY: SupplySummary[] = [
   { label: 'Agua Potable', count: 4, icon: 'droplet' },
 ];
 
+export const ROUTES = {
+  home: "/" as const,
+  admin: "/admin" as const,
+  adminLogin: "/admin/login" as const,
+} as const;
+
 export const SAMPLE_CENTERS: EmergencyEntity[] = [
   {
     id: 'ref-001',

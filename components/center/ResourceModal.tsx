@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { X, Plus, MapPin, RefreshCw, CheckCircle2, Clock } from "lucide-react";
+import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
 import type { ResourceItem } from "@/types";
 
 const LocationPicker = dynamic(() => import("@/components/ui/LocationPicker"), {
@@ -17,27 +18,7 @@ interface ResourceModalProps {
 	onClose: () => void;
 }
 
-const TTL_MS = 15 * 60 * 1000; // 15 minutes
-
-/**
- * Check if a resource in "needed" state has exceeded the TTL
- * and should be shown as "unconfirmed".
- */
-function resolveStatus(res: ResourceItem): ResourceItem["status"] {
-	if (res.status === "covered") return "covered";
-	const age = Date.now() - new Date(res.timestamp).getTime();
-	if (age > TTL_MS) return "unconfirmed";
-	return res.status;
-}
-
-function timeAgo(iso: string): string {
-	const diff = Date.now() - new Date(iso).getTime();
-	const mins = Math.floor(diff / 60000);
-	if (mins < 1) return "ahora";
-	if (mins < 60) return `hace ${mins} min`;
-	const hrs = Math.floor(mins / 60);
-	return `hace ${hrs}h`;
-}
+// resolveStatus and timeAgo moved to lib/resources.ts
 
 const STATUS_STYLES: Record<
 	ResourceItem["status"],
@@ -92,7 +73,7 @@ export default function ResourceModal({
 
 	const resolved = resources.map((r, i) => ({
 		item: r,
-		displayStatus: resolveStatus(r),
+		displayStatus: resolveResourceStatus(r),
 		index: i,
 	}));
 
@@ -188,7 +169,7 @@ export default function ResourceModal({
 														</span>
 														<span className="flex items-center gap-1 text-xs text-on-surface-variant mt-0.5">
 															<Clock size={11} />
-															{timeAgo(item.timestamp)}
+															{resourceTimeAgo(item.timestamp)}
 														</span>
 													</div>
 												</div>

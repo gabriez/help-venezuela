@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { X, Clock, Building2, Hospital, Package, Search } from "lucide-react";
 import { ENTITY_CONFIGS } from "@/lib/constants";
+import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
 import { EntityType } from "@/types";
 import type { EmergencyEntity, ResourceItem } from "@/types";
 
@@ -12,23 +13,7 @@ interface SupplyListProps {
 	onClose: () => void;
 }
 
-const TTL_MS = 15 * 60 * 1000;
-
-function resolveStatus(res: ResourceItem): ResourceItem["status"] {
-	if (res.status === "covered") return "covered";
-	const age = Date.now() - new Date(res.timestamp).getTime();
-	if (age > TTL_MS) return "unconfirmed";
-	return res.status;
-}
-
-function timeAgo(iso: string): string {
-	const diff = Date.now() - new Date(iso).getTime();
-	const mins = Math.floor(diff / 60000);
-	if (mins < 1) return "ahora";
-	if (mins < 60) return `hace ${mins} min`;
-	const hrs = Math.floor(mins / 60);
-	return `hace ${hrs}h`;
-}
+// resolveStatus and timeAgo moved to lib/resources.ts
 
 const STATUS_BADGE: Record<
 	ResourceItem["status"],
@@ -107,8 +92,8 @@ export default function SupplyList({
           fixed z-[120] bg-surface-container-low border-outline-variant
           md:top-0 md:right-0 md:left-auto md:h-full md:w-[380px] md:border-l
           bottom-0 left-0 right-0 h-full max-h-full rounded-t-2xl md:rounded-t-none
-          flex flex-col
-          animate-in-up
+flex flex-col
+          animate-hv-slide-up
         `}
 			>
 				{/* Pull handle — mobile only */}
@@ -206,7 +191,7 @@ export default function SupplyList({
 									{/* Resources */}
 									<div className="space-y-1">
 										{resources.map((res, i) => {
-											const displayStatus = resolveStatus(res);
+											const displayStatus = resolveResourceStatus(res);
 											const badge = STATUS_BADGE[displayStatus];
 											return (
 												<div
@@ -219,7 +204,7 @@ export default function SupplyList({
 														</span>
 														<span className="flex items-center gap-1 text-xs text-on-surface-variant mt-0.5">
 															<Clock size={11} />
-															{timeAgo(res.timestamp)}
+															{resourceTimeAgo(res.timestamp)}
 														</span>
 													</div>
 													<span
@@ -239,32 +224,7 @@ export default function SupplyList({
 				</div>
 			</div>
 
-			<style jsx>{`
-        .animate-in-up {
-          animation: slideUp 0.2s ease-out;
-        }
-        @keyframes slideUp {
-          from {
-            transform: translateY(100%);
-          }
-          to {
-            transform: translateY(0);
-          }
-        }
-        @media (min-width: 768px) {
-          .animate-in-up {
-            animation: slideIn 0.15s ease-out;
-          }
-          @keyframes slideIn {
-            from {
-              transform: translateX(100%);
-            }
-            to {
-              transform: translateX(0);
-            }
-          }
-        }
-      `}</style>
+
 		</>
 	);
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Shield, Eye, EyeOff } from "lucide-react";
 import { useApp } from "@/lib/AppContext";
+import { ROUTES } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +27,7 @@ export default function AdminLoginPage() {
 
 		const ok = login(username.trim(), password);
 		if (ok) {
-			router.replace("/admin");
+			router.replace(ROUTES.admin);
 		} else {
 			setError("Credenciales incorrectas.");
 		}

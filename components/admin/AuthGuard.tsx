@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/AppContext";
+import { ROUTES } from "@/lib/constants";
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
 	const { isAuthenticated } = useApp();
@@ -10,7 +11,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
 	useEffect(() => {
 		if (!isAuthenticated) {
-			router.replace("/admin/login");
+			router.replace(ROUTES.adminLogin);
 		}
 	}, [isAuthenticated, router]);
 
