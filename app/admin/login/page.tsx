@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Shield, Eye, EyeOff } from "lucide-react";
-import { useApp } from "@/lib/AppContext";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { useModeration } from "@/lib/moderation/ModerationProvider";
 import { ROUTES } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
 export default function AdminLoginPage() {
-	const { login } = useApp();
+	const { login } = useAuth();
+	const { addLogEntry } = useModeration();
 	const router = useRouter();
 	const [username, setUsername] = useState("");
 	const [password, setPassword] = useState("");
@@ -27,6 +29,10 @@ export default function AdminLoginPage() {
 
 		const ok = login(username.trim(), password);
 		if (ok) {
+			addLogEntry(
+				"Inicio de sesión",
+				`${username.trim()} inició sesión en el panel de moderación`,
+			);
 			router.replace(ROUTES.admin);
 		} else {
 			setError("Credenciales incorrectas.");

@@ -2,11 +2,11 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useApp } from "@/lib/AppContext";
+import { useAuth } from "@/lib/auth/AuthProvider";
 import { ROUTES } from "@/lib/constants";
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
-	const { isAuthenticated } = useApp();
+	const { isAuthenticated } = useAuth();
 	const router = useRouter();
 
 	useEffect(() => {

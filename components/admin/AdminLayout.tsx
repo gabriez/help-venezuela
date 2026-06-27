@@ -9,7 +9,8 @@ import {
 	LogOut,
 	Shield,
 } from "lucide-react";
-import { useApp } from "@/lib/AppContext";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { useModeration } from "@/lib/moderation/ModerationProvider";
 import type { AdminTab } from "@/types/admin";
 import ReportsTab from "@/components/admin/ReportsTab";
 import CentersTab from "@/components/admin/CentersTab";
@@ -24,7 +25,8 @@ const TABS: { key: AdminTab; label: string; icon: React.ReactNode }[] = [
 ];
 
 export default function AdminLayout() {
-	const { logout, reports } = useApp();
+	const { logout } = useAuth();
+	const { reports } = useModeration();
 	const [activeTab, setActiveTab] = useState<AdminTab>("reports");
 
 	const pendingCount = reports.filter((r) => r.status === "pending").length;
