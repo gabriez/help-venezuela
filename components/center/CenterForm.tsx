@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import TypeChips from "@/components/ui/TypeChips";
 import type { EmergencyEntity, EntityType } from "@/types";
 
@@ -14,6 +14,8 @@ interface CenterFormProps {
   open: boolean;
   onClose: () => void;
   onSubmit: (center: EmergencyEntity) => void;
+  /** Si se pasa, el formulario arranca en modo edición con esos valores */
+  initialCenter?: EmergencyEntity;
 }
 
 interface FormState {
@@ -23,6 +25,8 @@ interface FormState {
   address: string;
   phone: string;
   description: string;
+  injuredCount: string;
+  availableBeds: string;
 }
 
 type FormErrors = Partial<Record<keyof FormState, string>>;
@@ -34,6 +38,8 @@ const INITIAL_STATE: FormState = {
   address: "",
   phone: "",
   description: "",
+  injuredCount: "",
+  availableBeds: "",
 };
 
 function validate(state: FormState): FormErrors {
@@ -44,17 +50,55 @@ function validate(state: FormState): FormErrors {
   if (!state.address.trim()) errors.address = "La dirección es obligatoria.";
   if (!state.phone.trim())
     errors.phone = "Al menos un teléfono es obligatorio.";
+
+  // Validar camas si es hospital o refugio
+  if (state.type === "hospital" || state.type === "shelter") {
+    if (state.availableBeds && Number(state.availableBeds) < 0)
+      errors.availableBeds = "No puede ser negativo.";
+    if (state.injuredCount && Number(state.injuredCount) < 0)
+      errors.injuredCount = "No puede ser negativo.";
+  }
+
   return errors;
+}
+
+function pickFormState(center: EmergencyEntity): FormState {
+  return {
+    name: center.name,
+    type: center.type,
+    coords: { lat: center.lat, lng: center.lng },
+    address: center.address ?? "",
+    phone: center.phone ?? "",
+    description: center.description ?? "",
+    injuredCount:
+      center.injuredCount != null ? String(center.injuredCount) : "",
+    availableBeds:
+      center.availableBeds != null ? String(center.availableBeds) : "",
+  };
 }
 
 export default function CenterForm({
   open,
   onClose,
   onSubmit,
+  initialCenter,
 }: CenterFormProps) {
-  const [form, setForm] = useState<FormState>(INITIAL_STATE);
+  const isEditing = !!initialCenter;
+
+  const [form, setForm] = useState<FormState>(() =>
+    initialCenter ? pickFormState(initialCenter) : INITIAL_STATE,
+  );
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+
+  // Reset form cuando cambia open o initialCenter
+  useEffect(() => {
+    if (open) {
+      setForm(initialCenter ? pickFormState(initialCenter) : INITIAL_STATE);
+      setSubmitted(false);
+      setErrors({});
+    }
+  }, [open, initialCenter]);
 
   const updateField = useCallback(
     <K extends keyof FormState>(key: K, value: FormState[K]) => {
@@ -78,8 +122,8 @@ export default function CenterForm({
       return;
     }
 
-    const newCenter: EmergencyEntity = {
-      id: crypto.randomUUID(),
+    const updated: EmergencyEntity = {
+      id: isEditing ? initialCenter!.id : crypto.randomUUID(),
       type: form.type!,
       name: form.name.trim(),
       lat: form.coords!.lat,
@@ -87,24 +131,41 @@ export default function CenterForm({
       address: form.address.trim(),
       phone: form.phone.trim(),
       description: form.description.trim() || undefined,
-      timestamp: new Date().toISOString(),
-      resources: [],
+      timestamp: isEditing
+        ? initialCenter!.timestamp
+        : new Date().toISOString(),
+      resources: isEditing ? initialCenter!.resources : [],
     };
 
-    onSubmit(newCenter);
-    setForm(INITIAL_STATE);
-    setSubmitted(false);
-    setErrors({});
+    // Solo guardar injuredCount / availableBeds si el usuario las llenó
+    const showBeds = form.type === "hospital" || form.type === "shelter";
+    if (showBeds) {
+      if (form.injuredCount) updated.injuredCount = Number(form.injuredCount);
+      if (form.availableBeds)
+        updated.availableBeds = Number(form.availableBeds);
+    }
+
+    onSubmit(updated);
+
+    if (!isEditing) {
+      setForm(INITIAL_STATE);
+      setSubmitted(false);
+      setErrors({});
+    }
   };
 
   const handleCancel = () => {
-    setForm(INITIAL_STATE);
-    setSubmitted(false);
-    setErrors({});
+    if (!isEditing) {
+      setForm(INITIAL_STATE);
+      setSubmitted(false);
+      setErrors({});
+    }
     onClose();
   };
 
   if (!open) return null;
+
+  const showBeds = form.type === "hospital" || form.type === "shelter";
 
   return (
     <>
@@ -119,7 +180,7 @@ export default function CenterForm({
         {/* Header */}
         <div className="flex items-center justify-between px-3 py-2.5 md:px-4 md:py-3 border-b border-outline-variant shrink-0 min-h-0">
           <h2 className="font-heading text-headline-sm text-on-surface">
-            Nuevo centro
+            {isEditing ? "Editar centro" : "Nuevo centro"}
           </h2>
           <button
             onClick={handleCancel}
@@ -234,6 +295,64 @@ export default function CenterForm({
               className="w-full px-3 py-2.5 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base resize-none"
             />
           </div>
+
+          {/* Bed fields (only for hospital / shelter) */}
+          {showBeds && (
+            <>
+              <hr className="border-outline-variant" />
+              <p className="font-heading text-title-sm text-on-surface">
+                Estado de camas
+              </p>
+
+              <div className="grid grid-cols-2 gap-3">
+                {/* Injured / Occupied */}
+                <div>
+                  <label className="block font-sans text-sm font-semibold text-on-surface mb-1.5">
+                    {form.type === "hospital"
+                      ? "Heridos atendidos"
+                      : "Camas ocupadas"}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.injuredCount}
+                    onChange={(e) =>
+                      updateField("injuredCount", e.target.value)
+                    }
+                    placeholder="0"
+                    className="w-full h-10 md:h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+                  />
+                  {errors.injuredCount && (
+                    <p className="mt-1 text-xs text-error">
+                      {errors.injuredCount}
+                    </p>
+                  )}
+                </div>
+
+                {/* Available beds */}
+                <div>
+                  <label className="block font-sans text-sm font-semibold text-on-surface mb-1.5">
+                    Puestos disponibles
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={form.availableBeds}
+                    onChange={(e) =>
+                      updateField("availableBeds", e.target.value)
+                    }
+                    placeholder="0"
+                    className="w-full h-10 md:h-12 px-3 rounded-lg bg-surface-container text-on-surface border border-outline-variant placeholder:text-on-surface-variant/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-base"
+                  />
+                  {errors.availableBeds && (
+                    <p className="mt-1 text-xs text-error">
+                      {errors.availableBeds}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Footer actions */}
@@ -248,7 +367,7 @@ export default function CenterForm({
             onClick={handleSubmit}
             className="flex-1 h-10 md:h-12 rounded-lg bg-primary text-on-primary font-semibold text-sm hover:bg-primary/90"
           >
-            Publicar centro
+            {isEditing ? "Guardar cambios" : "Publicar centro"}
           </button>
         </div>
       </div>

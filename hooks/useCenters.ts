@@ -71,6 +71,15 @@ async function retryProcessor(entry: RetryEntry): Promise<boolean> {
       if (dbError) throw dbError;
       return true;
     }
+    if (entry.type === "update-full") {
+      const p = entry.payload as Record<string, unknown>;
+      const { error: dbError } = await supabase
+        .from("centers")
+        .update(p)
+        .eq("id", p.id);
+      if (dbError) throw dbError;
+      return true;
+    }
     return false;
   } catch {
     return false;
@@ -216,6 +225,46 @@ export function useCenters() {
     }
   }, []);
 
+  /**
+   * updateCenter: actualiza campos generales de un centro (nombre, dirección,
+   * teléfono, descripción, camas, etc). No toca resources — eso va por
+   * updateCenterResources.
+   *
+   * Flujo:
+   * 1. Optimistic update en estado local + caché
+   * 2. PUT a /api/centers con solo los campos que cambiaron
+   * 3. Si falla, encola en retry-queue
+   */
+  const updateCenter = useCallback(
+    async (id: string, updates: Partial<EmergencyEntity>) => {
+      setCenters((prev) => {
+        const next = prev.map((c) =>
+          c.id === id ? { ...c, ...updates } : c,
+        );
+        setCacheItem(CACHE_KEY, next);
+        return next;
+      });
+
+      try {
+        const res = await fetch("/api/centers", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, ...updates }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      } catch {
+        enqueueRetry({
+          id,
+          type: "update-full",
+          table: "centers",
+          payload: { id, ...updates },
+        });
+        setPendingCount(getPendingCount());
+      }
+    },
+    [],
+  );
+
   const updateCenterResources = useCallback(
     async (centerId: string, resources: ResourceItem[]) => {
       // Optimistic update
@@ -254,6 +303,7 @@ export function useCenters() {
     error,
     publishCenter,
     removeCenter,
+    updateCenter,
     updateCenterResources,
   };
 }
