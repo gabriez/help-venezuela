@@ -182,14 +182,16 @@ export default function LocationPicker({
 				setGettingLocation(false);
 			},
 			(err) => {
-				setError(
+				const msg =
 					err.code === 1
 						? "Permiso denegado. Podés seleccionar la ubicación en el mapa."
-						: "No se pudo obtener la ubicación. Seleccioná en el mapa.",
-				);
+						: err.code === 2
+							? "No se pudo determinar la ubicación. Seleccioná en el mapa."
+							: "La solicitud de ubicación expiró. Seleccioná en el mapa.";
+				setError(msg);
 				setGettingLocation(false);
 			},
-			{ enableHighAccuracy: true, timeout: 10000 },
+			{ enableHighAccuracy: false, timeout: 30000, maximumAge: 5000 },
 		);
 	};
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import Header from "@/components/layout/Header";
 import BottomBar from "@/components/layout/BottomBar";
@@ -9,8 +9,9 @@ import Fab from "@/components/ui/FAB";
 import CenterSheet from "@/components/center/CenterSheet";
 import CenterForm from "@/components/center/CenterForm";
 import SupplyList from "@/components/center/SupplyList";
+import HelpRequestForm from "@/components/request/HelpRequestForm";
 import { EntityType } from "@/types";
-import type { EmergencyEntity, ResourceItem } from "@/types";
+import type { EmergencyEntity, HelpRequest, ResourceItem } from "@/types";
 import { SAMPLE_CENTERS, SAMPLE_REQUESTS } from "@/lib/constants";
 
 const MapView = dynamic(() => import("@/components/map/MapView"), {
@@ -43,8 +44,10 @@ export default function HomePage() {
 		null,
 	);
 	const [formOpen, setFormOpen] = useState(false);
+	const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
 	const [supplyListOpen, setSupplyListOpen] = useState(false);
 	const [centers, setCenters] = useState<EmergencyEntity[]>(SAMPLE_CENTERS);
+	const [requests, setRequests] = useState<HelpRequest[]>(SAMPLE_REQUESTS);
 
 	const handleSubmitCenter = useCallback((center: EmergencyEntity) => {
 		setCenters((prev) => [...prev, center]);
@@ -59,6 +62,11 @@ export default function HomePage() {
 		},
 		[],
 	);
+
+	const handleSubmitRequest = useCallback((request: HelpRequest) => {
+		setRequests((prev) => [...prev, request]);
+		setHelpRequestFormOpen(false);
+	}, []);
 
 	const toggleType = (type: EntityType) => {
 		setVisibleTypes((prev) => {
@@ -77,13 +85,25 @@ export default function HomePage() {
 		[centers, visibleTypes],
 	);
 
+	const [now, setNow] = useState(Date.now);
+
+	// Refresh the clock every minute so 24h expiry is accurate
+	useEffect(() => {
+		const id = setInterval(() => setNow(Date.now()), 60000);
+		return () => clearInterval(id);
+	}, []);
+
 	const requestCount = useMemo(
-		() => SAMPLE_REQUESTS.filter((r) => visibleTypes.has(r.type)).length,
-		[visibleTypes],
+		() =>
+			requests.filter((r) => {
+				const age = now - new Date(r.timestamp).getTime();
+				return age < 24 * 60 * 60 * 1000 && visibleTypes.has(r.type);
+			}).length,
+		[requests, visibleTypes, now],
 	);
 
 	return (
-		<div className="h-screen flex flex-col bg-surface overflow-hidden">
+		<div className="h-dvh flex flex-col bg-surface overflow-hidden">
 			<Header
 				onMenuToggle={() => setSidebarOpen((prev) => !prev)}
 				onSupplyListToggle={() => setSupplyListOpen((prev) => !prev)}
@@ -121,7 +141,7 @@ export default function HomePage() {
 				<div className="flex-1 relative">
 					<MapView
 						centers={centers}
-						requests={SAMPLE_REQUESTS}
+						requests={requests}
 						visibleTypes={visibleTypes}
 						onMarkerSelect={(center: EmergencyEntity) =>
 							setSelectedCenter(center)
@@ -144,6 +164,12 @@ export default function HomePage() {
 				onSubmit={handleSubmitCenter}
 			/>
 
+			<HelpRequestForm
+				open={helpRequestFormOpen}
+				onClose={() => setHelpRequestFormOpen(false)}
+				onSubmit={handleSubmitRequest}
+			/>
+
 			<SupplyList
 				open={supplyListOpen}
 				centers={centers}
@@ -151,7 +177,10 @@ export default function HomePage() {
 			/>
 
 			<BottomBar centerCount={centerCount} requestCount={requestCount} />
-			<Fab onClick={() => setFormOpen(true)} />
+			<Fab
+				onCenterClick={() => setFormOpen(true)}
+				onRequestClick={() => setHelpRequestFormOpen(true)}
+			/>
 		</div>
 	);
 }

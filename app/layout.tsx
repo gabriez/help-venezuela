@@ -3,47 +3,49 @@ import { Inter, JetBrains_Mono, Sora } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
+	variable: "--font-inter",
+	subsets: ["latin"],
+	display: "swap",
 });
 
 const sora = Sora({
-  variable: "--font-sora",
-  subsets: ["latin"],
-  display: "swap",
+	variable: "--font-sora",
+	subsets: ["latin"],
+	display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  display: "swap",
+	variable: "--font-jetbrains-mono",
+	subsets: ["latin"],
+	display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Refugios y Ayuda Ven",
-  description:
-    "Red de emergencia ciudadana para Venezuela — mapa localizador de refugios, hospitales, centros de acopio y solicitudes de ayuda.",
+	title: "Refugios y Ayuda Ven",
+	description:
+		"Red de emergencia ciudadana para Venezuela — mapa localizador de refugios, hospitales, centros de acopio y solicitudes de ayuda.",
 };
 
 export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 1,
+	width: "device-width",
+	initialScale: 1,
+	maximumScale: 1,
 };
 
 export default function RootLayout({
-  children,
+	children,
 }: Readonly<{
-  children: React.ReactNode;
+	children: React.ReactNode;
 }>) {
-  return (
-    <html
-      lang="es"
-      data-scroll-behavior="auto"
-      className={`${inter.variable} ${sora.variable} ${jetbrainsMono.variable} h-full`}
-    >
-      <body className="min-h-full relative flex flex-col">{children}</body>
-    </html>
-  );
+	return (
+		<html
+			lang="es"
+			data-scroll-behavior="auto"
+			className={`${inter.variable} ${sora.variable} ${jetbrainsMono.variable} h-dvh overflow-hidden`}
+		>
+			<body className="h-dvh overflow-hidden relative flex flex-col">
+				{children}
+			</body>
+		</html>
+	);
 }
