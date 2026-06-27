@@ -164,6 +164,7 @@ export function useHomePage() {
 
   const handleSupplyListCenterSelect = useCallback(
     (center: EmergencyEntity) => {
+      setSelectedCenterId(center.id);
       setFocusCoords({ lat: center.lat, lng: center.lng });
       setSupplyListOpen(false);
     },
