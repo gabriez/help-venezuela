@@ -8,11 +8,14 @@ import {
   processQueue,
   type RetryEntry,
 } from "@/lib/db/retry-queue";
+import { useRealtimeCenters } from "@/lib/supabase/realtime";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 import { supabase } from "@/lib/supabase/browser";
 import type { EmergencyEntity, ResourceItem } from "@/types/entity";
 
 const CACHE_KEY = "centers";
+const RETRY_INTERVAL_MS = 15_000; // retry queue every 15s instead of 30s polling
 
 function mapRowToEntity(row: Record<string, unknown>): EmergencyEntity {
   return {
@@ -30,6 +33,10 @@ function mapRowToEntity(row: Record<string, unknown>): EmergencyEntity {
     availableBeds: (row.available_beds as number) ?? undefined,
   };
 }
+
+// ─── Retry processor: re-tries failed mutations via Supabase directly ──
+// (bypasses the API rate-limiter, which is intentional — retries are
+//  our own recovery mechanism, not user-initiated traffic)
 
 async function retryProcessor(entry: RetryEntry): Promise<boolean> {
   if (entry.table !== "centers") return false;
@@ -70,6 +77,36 @@ async function retryProcessor(entry: RetryEntry): Promise<boolean> {
   }
 }
 
+// ─── Realtime handler — applies INSERT / UPDATE / DELETE to state ─────
+
+function handleRealtimeEvent(
+  prev: EmergencyEntity[],
+  payload: RealtimePostgresChangesPayload<Record<string, unknown>>,
+): EmergencyEntity[] {
+  switch (payload.eventType) {
+    case "INSERT": {
+      if (!payload.new) return prev;
+      const entity = mapRowToEntity(payload.new);
+      // Avoid duplicates (in case optimistic insert + Realtime race)
+      if (prev.some((c) => c.id === entity.id)) return prev;
+      return [...prev, entity];
+    }
+    case "UPDATE": {
+      if (!payload.new) return prev;
+      const updated = mapRowToEntity(payload.new);
+      return prev.map((c) => (c.id === updated.id ? updated : c));
+    }
+    case "DELETE": {
+      if (!payload.old) return prev;
+      return prev.filter((c) => c.id !== payload.old!.id);
+    }
+    default:
+      return prev;
+  }
+}
+
+// ─── Hook ────────────────────────────────────────────────────────────
+
 export function useCenters() {
   const [centers, setCenters] = useState<EmergencyEntity[]>(() => {
     return getCacheItem<EmergencyEntity[]>(CACHE_KEY) ?? [];
@@ -79,6 +116,7 @@ export function useCenters() {
   const [error, setError] = useState<string | null>(null);
   const initialized = useRef(false);
 
+  // ── Initial fetch ──────────────────────────────────────────────────
   const fetchCenters = useCallback(async () => {
     try {
       const { data, error: dbError } = await supabase
@@ -101,41 +139,53 @@ export function useCenters() {
     initialized.current = true;
     setLoading(false);
     fetchCenters();
+  }, [fetchCenters]);
 
-    // Retry queue + auto-refresh every 30s
+  // ── Realtime — replaces polling ────────────────────────────────────
+  useRealtimeCenters(
+    useCallback(
+      (payload) => {
+        setCenters((prev) => {
+          const next = handleRealtimeEvent(prev, payload);
+          setCacheItem(CACHE_KEY, next);
+          return next;
+        });
+      },
+      [],
+    ),
+  );
+
+  // ── Retry queue processor (no more polling for data refresh) ───────
+  useEffect(() => {
     const interval = setInterval(() => {
       processQueue(retryProcessor);
       setPendingCount(getPendingCount());
-      fetchCenters();
-    }, 30_000);
+    }, RETRY_INTERVAL_MS);
 
     return () => clearInterval(interval);
-  }, [fetchCenters]);
+  }, []);
+
+  // ── Mutations via API routes (go through proxy → rate-limited) ────
 
   const publishCenter = useCallback(async (center: EmergencyEntity) => {
+    // Optimistic insert
     setCenters((prev) => {
       const next = [...prev, center];
       setCacheItem(CACHE_KEY, next);
       return next;
     });
+
     try {
-      const { error: dbError } = await supabase.from("centers").insert([
-        {
-          id: center.id,
-          type: center.type,
-          name: center.name,
-          lat: center.lat,
-          lng: center.lng,
-          phone: center.phone ?? null,
-          address: center.address ?? null,
-          description: center.description ?? null,
-          timestamp: center.timestamp,
-          resources: center.resources ?? null,
-          injured_count: center.injuredCount ?? null,
-          available_beds: center.availableBeds ?? null,
-        },
-      ]);
-      if (dbError) throw dbError;
+      const res = await fetch("/api/centers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(center),
+      });
+      if (!res.ok) {
+        // 429 = rate-limited; still enqueue so the retry queue picks it up
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error ?? `HTTP ${res.status}`);
+      }
     } catch {
       enqueueRetry<EmergencyEntity>({
         id: center.id,
@@ -148,6 +198,7 @@ export function useCenters() {
   }, []);
 
   const removeCenter = useCallback(async (id: string) => {
+    // Optimistic delete
     setCenters((prev) => {
       const next = prev.filter((c) => c.id !== id);
       setCacheItem(CACHE_KEY, next);
@@ -155,11 +206,10 @@ export function useCenters() {
     });
 
     try {
-      const { error: dbError } = await supabase
-        .from("centers")
-        .delete()
-        .eq("id", id);
-      if (dbError) throw dbError;
+      const res = await fetch(`/api/centers?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
     } catch {
       enqueueRetry({ id, type: "delete", table: "centers", payload: { id } });
       setPendingCount(getPendingCount());
@@ -168,6 +218,7 @@ export function useCenters() {
 
   const updateCenterResources = useCallback(
     async (centerId: string, resources: ResourceItem[]) => {
+      // Optimistic update
       setCenters((prev) => {
         const next = prev.map((c) =>
           c.id === centerId ? { ...c, resources } : c,
@@ -177,11 +228,12 @@ export function useCenters() {
       });
 
       try {
-        const { error: dbError } = await supabase
-          .from("centers")
-          .update({ resources })
-          .eq("id", centerId);
-        if (dbError) throw dbError;
+        const res = await fetch("/api/centers", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: centerId, resources }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
       } catch {
         enqueueRetry({
           id: centerId,
