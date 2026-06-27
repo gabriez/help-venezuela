@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Header from "@/components/layout/Header";
 import BottomBar from "@/components/layout/BottomBar";
@@ -8,10 +7,10 @@ import ResourceFilter from "@/components/filters/ResourceFilter";
 import Fab from "@/components/ui/FAB";
 import CenterSheet from "@/components/center/CenterSheet";
 import CenterForm from "@/components/center/CenterForm";
-import { EntityType } from "@/types";
-import type { EmergencyEntity } from "@/types";
-import { useCenters } from "@/hooks/useCenters";
-import { useHelpRequests } from "@/hooks/useHelpRequests";
+import SupplyList from "@/components/center/SupplyList";
+import HelpRequestForm from "@/components/request/HelpRequestForm";
+import RequestSheet from "@/components/request/RequestSheet";
+import { useHomePage } from "@/lib/useHomePage";
 
 const MapView = dynamic(() => import("@/components/map/MapView"), {
   ssr: false,
@@ -24,73 +23,48 @@ const MapView = dynamic(() => import("@/components/map/MapView"), {
   ),
 });
 
-const ALL_TYPES: EntityType[] = [
-  EntityType.Shelter,
-  EntityType.Hospital,
-  EntityType.Acopio,
-  EntityType.Rescue,
-  EntityType.Food,
-  EntityType.Water,
-  EntityType.Meds,
-];
-
 export default function HomePage() {
-  const [visibleTypes, setVisibleTypes] = useState<Set<EntityType>>(
-    new Set(ALL_TYPES),
-  );
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [selectedCenter, setSelectedCenter] = useState<EmergencyEntity | null>(
-    null,
-  );
-  const [formOpen, setFormOpen] = useState(false);
-
-  const { centers, publishCenter } = useCenters();
-  const { requests } = useHelpRequests();
-
-  console.log(centers);
-
-  const handleSubmitCenter = (center: EmergencyEntity) => {
-    publishCenter(center);
-    setFormOpen(false);
-  };
-
-  const toggleType = (type: EntityType) => {
-    setVisibleTypes((prev) => {
-      const next = new Set(prev);
-      if (next.has(type)) {
-        next.delete(type);
-      } else {
-        next.add(type);
-      }
-      return next;
-    });
-  };
-
-  const centerCount = useMemo(
-    () => centers.filter((c) => visibleTypes.has(c.type)).length,
-    [centers, visibleTypes],
-  );
-
-  const requestCount = useMemo(
-    () => requests.filter((r) => visibleTypes.has(r.type)).length,
-    [requests, visibleTypes],
-  );
+  const {
+    centers,
+    requests,
+    reports,
+    visibleTypes,
+    toggleType,
+    sidebarOpen,
+    setSidebarOpen,
+    selectedCenter,
+    selectedRequest,
+    handleMarkerSelect,
+    handleRequestSelect,
+    closeSheet,
+    closeRequestSheet,
+    formOpen,
+    setFormOpen,
+    helpRequestFormOpen,
+    setHelpRequestFormOpen,
+    supplyListOpen,
+    setSupplyListOpen,
+    handleSubmitCenter,
+    handleUpdateResources,
+    handleSubmitRequest,
+    centerCount,
+    requestCount,
+  } = useHomePage();
 
   return (
-    <div className="h-screen flex flex-col bg-surface overflow-hidden">
-      <Header onMenuToggle={() => setSidebarOpen((prev) => !prev)} />
+    <div className="h-dvh flex flex-col bg-surface overflow-hidden">
+      <Header
+        onMenuToggle={() => setSidebarOpen((prev) => !prev)}
+        onSupplyListToggle={() => setSupplyListOpen((prev) => !prev)}
+      />
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Sidebar — left side */}
-        {/* Desktop: always visible, 320px, right border separator */}
-        {/* Mobile: hidden by default, overlay from left when open */}
         <aside
           className={`
             fixed inset-y-0 left-0 z-50 w-[320px] md:w-[380px] shrink-0
-            bg-surface/95  backdrop-blur-xl
+            bg-surface/95 backdrop-blur-xl
             border-r border-outline-variant
             ${sidebarOpen ? "block" : "hidden"}
-            transition-all duration-0
           `}
         >
           <ResourceFilter
@@ -100,7 +74,6 @@ export default function HomePage() {
           />
         </aside>
 
-        {/* Sidebar backdrop — mobile only (desktop sidebar is in-flow) */}
         {sidebarOpen && (
           <div
             className="md:!hidden fixed inset-0 z-40 bg-black/50"
@@ -108,15 +81,14 @@ export default function HomePage() {
           />
         )}
 
-        {/* Map area */}
         <div className="flex-1 relative">
           <MapView
             centers={centers}
             requests={requests}
             visibleTypes={visibleTypes}
-            onMarkerSelect={(center: EmergencyEntity) =>
-              setSelectedCenter(center)
-            }
+            reports={reports}
+            onMarkerSelect={handleMarkerSelect}
+            onRequestSelect={handleRequestSelect}
           />
         </div>
       </div>
@@ -124,8 +96,13 @@ export default function HomePage() {
       {selectedCenter && (
         <CenterSheet
           center={selectedCenter}
-          onClose={() => setSelectedCenter(null)}
+          onClose={closeSheet}
+          onUpdateResources={handleUpdateResources}
         />
+      )}
+
+      {selectedRequest && (
+        <RequestSheet request={selectedRequest} onClose={closeRequestSheet} />
       )}
 
       <CenterForm
@@ -134,8 +111,23 @@ export default function HomePage() {
         onSubmit={handleSubmitCenter}
       />
 
+      <HelpRequestForm
+        open={helpRequestFormOpen}
+        onClose={() => setHelpRequestFormOpen(false)}
+        onSubmit={handleSubmitRequest}
+      />
+
+      <SupplyList
+        open={supplyListOpen}
+        centers={centers}
+        onClose={() => setSupplyListOpen(false)}
+      />
+
       <BottomBar centerCount={centerCount} requestCount={requestCount} />
-      <Fab onClick={() => setFormOpen(true)} />
+      <Fab
+        onCenterClick={() => setFormOpen(true)}
+        onRequestClick={() => setHelpRequestFormOpen(true)}
+      />
     </div>
   );
 }
