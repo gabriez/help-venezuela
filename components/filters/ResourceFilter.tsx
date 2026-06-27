@@ -17,14 +17,10 @@ interface ResourceFilterProps {
   onClose: () => void;
 }
 
-/**
- * Entity types shown as checkbox filters in the sidebar.
- * "Centro de Acopio" is excluded from checkboxes — it appears
- * under the "Suministros" summary section instead.
- */
 const CHECKBOX_TYPES: EntityType[] = [
   EntityType.Shelter,
   EntityType.Hospital,
+  EntityType.Acopio,
   EntityType.Rescue,
   EntityType.Food,
   EntityType.Water,
@@ -110,7 +106,7 @@ export default function ResourceFilter({
       {/* Supplies summary */}
       <section>
         <h2 className="font-heading text-headline-sm text-on-surface mb-3">
-          Suministros
+          Centros y Emergencias
         </h2>
         <div className="space-y-2">
           {SUPPLY_SUMMARY.map((item) => {

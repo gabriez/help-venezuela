@@ -3,13 +3,27 @@ schema: spec-driven
 
 context: |
   Tech stack: Next.js 16.2.9, React 19.2.4, TypeScript 5 (strict), Tailwind CSS v4
-  Package manager: pnpm workspace
+  Package manager: pnpm 11.9.0 (workspace)
   Architecture: App Router (serverless-ready for Vercel/Netlify)
   Database: Supabase (Postgres + realtime, planned)
-  Map: OpenStreetMap + Leaflet (planned)
+  Map: OpenStreetMap + Leaflet
   Testing: No test runner configured; strict_tdd disabled
   Style: ESLint 9 (flat config), next/core-web-vitals + typescript presets
-  Conventions: ProjectDetails.md (full requirements v1.1), AGENTS.md (Next.js rules)
+  Conventions: ProjectDetails.md (full requirements v1.1), AGENTS.md (Next.js rules), DESIGN.md (Emergency Functionalism design system)
+
+testing:
+  strict_tdd: false
+  runner: none
+  layers:
+    unit: false
+    integration: false
+    e2e: false
+  coverage: false
+  coverage_command: ""
+  quality:
+    linter: eslint
+    type_checker: "tsc --noEmit"
+    formatter: ""
 
 rules:
   strict_tdd: false
