@@ -57,7 +57,7 @@ export default function Fab({ onCenterClick, onRequestClick }: FabProps) {
       {/* Main FAB */}
       <button
         onClick={handleToggle}
-        className={`fixed bottom-18 right-4 z-[101] text-sm w-18 h-18 rounded-xl bg-primary text-white font-bold flex items-center justify-center shadow-lg hover:bg-primary/90 transition-transform duration-150 ${
+        className={`fixed bottom-18 cursor-pointer right-4 z-[101] text-sm w-18 h-18 rounded-xl bg-primary text-white font-bold flex items-center justify-center shadow-lg hover:bg-primary/90 transition-transform duration-150 ${
           open ? "rotate-45" : ""
         }`}
         aria-label={open ? "Cerrar menú" : "Abrir menú de reporte"}
