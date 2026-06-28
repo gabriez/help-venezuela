@@ -175,6 +175,33 @@ export function useHomePage() {
   const [now, setNow] = useState(Date.now);
 
   useEffect(() => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        setFocusCoords((prev) => ({
+          ...prev,
+          lat,
+          lng,
+        }));
+      },
+      (err) => {
+        setFocusCoords((prev) => ({
+          ...prev,
+          lat: 10.50611,
+          lng: -66.91444,
+        }));
+        // const msg =
+        //   err.code === 1
+        //     ? "Permiso denegado. Podés seleccionar la ubicación en el mapa."
+        //     : err.code === 2
+        //       ? "No se pudo determinar la ubicación. Seleccioná en el mapa."
+        //       : "La solicitud de ubicación expiró. Seleccioná en el mapa.";
+        // setError(msg);
+        // setGettingLocation(false);
+      },
+      { enableHighAccuracy: false, timeout: 30000, maximumAge: 5000 },
+    );
+
     const id = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(id);
   }, []);
@@ -195,8 +222,8 @@ export function useHomePage() {
 
   return {
     centers,
-    allRequests: requests,       // sin filtrar — para que el panel de filtros detecte todos los tipos
-    requests: activeRequests,    // filtrados — para mapa y display
+    allRequests: requests, // sin filtrar — para que el panel de filtros detecte todos los tipos
+    requests: activeRequests, // filtrados — para mapa y display
     reports,
     visibleTypes,
     toggleType,
