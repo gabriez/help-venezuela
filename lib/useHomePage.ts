@@ -69,6 +69,7 @@ export function useHomePage() {
     null,
   );
   const [helpRequestFormOpen, setHelpRequestFormOpen] = useState(false);
+  const [donationsOpen, setDonationsOpen] = useState(false);
   const [supplyListOpen, setSupplyListOpen] = useState(false);
 
   // ── Handlers ─────────────────────────────────────────────────
@@ -245,6 +246,8 @@ export function useHomePage() {
     setHelpRequestFormOpen,
     supplyListOpen,
     setSupplyListOpen,
+    donationsOpen,
+    setDonationsOpen,
     handleSubmitCenter,
     handleEditCenter,
     handleSubmitEditCenter,

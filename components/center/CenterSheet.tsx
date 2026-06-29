@@ -3,6 +3,7 @@
 import {
   AlertTriangle,
   Clock,
+  Heart,
   MapPin,
   PackagePlus,
   Pencil,
@@ -12,6 +13,7 @@ import {
 import { useState } from "react";
 import ResourceModal from "@/components/center/ResourceModal";
 import ReportModal from "@/components/ui/ReportModal";
+import DonationModal from "@/components/ui/DonationModal";
 import { useApp } from "@/lib/AppContext";
 import { ENTITY_CONFIGS } from "@/lib/constants";
 import { resolveResourceStatus, resourceTimeAgo } from "@/lib/resources";
@@ -67,6 +69,7 @@ export default function CenterSheet({
     "all" | "covered" | "needed"
   >("all");
   const [showReport, setShowReport] = useState(false);
+  const [showDonations, setShowDonations] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editForm, setEditForm] = useState<{
     type: string;
@@ -415,8 +418,21 @@ export default function CenterSheet({
             <AlertTriangle size={16} />
             Reportar
           </button>
+          <button
+            onClick={() => setShowDonations(true)}
+            className="flex items-center gap-2 h-10 px-4 rounded-lg bg-secondary/15 text-secondary text-sm font-semibold hover:bg-secondary/25"
+          >
+            <Heart size={16} />
+            Donaciones
+          </button>
         </div>
       </div>
+
+      {/* Donation modal */}
+      <DonationModal
+        open={showDonations}
+        onClose={() => setShowDonations(false)}
+      />
 
       {/* Resource Modal */}
       <ResourceModal

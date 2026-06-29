@@ -15,6 +15,7 @@ import MapLegend from "@/components/map/MapLegend";
 import HelpRequestForm from "@/components/request/HelpRequestForm";
 import RequestSheet from "@/components/request/RequestSheet";
 import Fab from "@/components/ui/FAB";
+import DonationModal from "@/components/ui/DonationModal";
 import type { GeocodeResult } from "@/lib/geocode";
 import { isTourDone, markTourDone } from "@/lib/storage";
 import { useHomePage } from "@/lib/useHomePage";
@@ -120,6 +121,8 @@ export default function HomePage() {
     setHelpRequestFormOpen,
     supplyListOpen,
     setSupplyListOpen,
+    donationsOpen,
+    setDonationsOpen,
     editingCenter,
     handleSubmitCenter,
     handleEditCenter,
@@ -150,6 +153,7 @@ export default function HomePage() {
         <Header
           onMenuToggle={() => setSidebarOpen((prev) => !prev)}
           onSupplyListToggle={() => setSupplyListOpen((prev) => !prev)}
+          onDonationsToggle={() => setDonationsOpen((prev) => !prev)}
         />
 
         <div className="flex-1 flex overflow-hidden">
@@ -208,6 +212,11 @@ export default function HomePage() {
           open={helpRequestFormOpen}
           onClose={() => setHelpRequestFormOpen(false)}
           onSubmit={handleSubmitRequest}
+        />
+
+        <DonationModal
+          open={donationsOpen}
+          onClose={() => setDonationsOpen(false)}
         />
 
         <SupplyList
