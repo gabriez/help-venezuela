@@ -1,8 +1,8 @@
 "use client";
 
-import { Search, Loader2, MapPin } from "lucide-react";
+import { Loader2, MapPin, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { searchLocation, type GeocodeResult } from "@/lib/geocode";
+import { type GeocodeResult, searchLocation } from "@/lib/geocode";
 
 interface LocationSearchProps {
   onSelect: (result: GeocodeResult) => void;
@@ -74,7 +74,10 @@ export default function LocationSearch({
   // ── Close dropdown on outside click ───────────────────────────────
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     }
@@ -147,9 +150,7 @@ export default function LocationSearch({
       </div>
 
       {/* Error */}
-      {error && !open && (
-        <p className="mt-1 text-xs text-error">{error}</p>
-      )}
+      {error && !open && <p className="mt-1 text-xs text-error">{error}</p>}
 
       {/* Dropdown */}
       {open && results.length > 0 && (

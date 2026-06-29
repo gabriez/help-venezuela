@@ -45,7 +45,11 @@ export class SlidingWindowRateLimiter {
     if (this.cleanupTimer) return;
     this.cleanupTimer = setInterval(() => this.cleanup(), CLEANUP_INTERVAL_MS);
     // Allow the process to exit even if the timer is still alive
-    if (this.cleanupTimer && typeof this.cleanupTimer === "object" && "unref" in this.cleanupTimer) {
+    if (
+      this.cleanupTimer &&
+      typeof this.cleanupTimer === "object" &&
+      "unref" in this.cleanupTimer
+    ) {
       (this.cleanupTimer as NodeJS.Timeout).unref();
     }
   }

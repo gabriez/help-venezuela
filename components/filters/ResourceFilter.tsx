@@ -21,18 +21,6 @@ import { getStateForCoords } from "@/lib/venezuela-states";
 import type { EmergencyEntity, EntityConfig, HelpRequest } from "@/types";
 import { EntityType } from "@/types";
 
-interface ResourceFilterProps {
-  visibleTypes: Set<EntityType>;
-  onToggle: (type: EntityType) => void;
-  onClose: () => void;
-  centers: EmergencyEntity[];
-  requests: HelpRequest[];
-  /** Cuando el usuario busca un lugar desde el panel de filtros y lo selecciona */
-  onSearchSelect?: (result: GeocodeResult) => void;
-  /** Cuando el usuario selecciona un centro desde la lista del panel */
-  onCenterSelect?: (center: EmergencyEntity) => void;
-}
-
 function CheckIcon() {
   return (
     <svg

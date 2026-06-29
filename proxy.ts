@@ -13,9 +13,9 @@
  * invocations within the same edge/server instance.
  */
 
-import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { mutationLimiter, authLimiter } from "@/lib/rate-limiter";
+import { NextResponse } from "next/server";
+import { authLimiter, mutationLimiter } from "@/lib/rate-limiter";
 
 // Start the cleanup timer once at module init
 mutationLimiter.start();
@@ -26,7 +26,8 @@ authLimiter.start();
 function getClientIp(request: NextRequest): string {
   // Vercel/Netlify forward the real IP in x-forwarded-for
   const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim();
+  const ip = forwarded?.split(",")[0];
+  if (ip) return ip;
   return "127.0.0.1";
 }
 

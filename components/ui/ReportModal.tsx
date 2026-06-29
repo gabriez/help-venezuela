@@ -64,7 +64,8 @@ export default function ReportModal({
   };
 
   const dialogTitle =
-    title ?? (targetType === "center" ? "Reportar centro" : "Reportar solicitud");
+    title ??
+    (targetType === "center" ? "Reportar centro" : "Reportar solicitud");
 
   return (
     <>
@@ -97,7 +98,8 @@ export default function ReportModal({
                   {dialogTitle}
                 </h3>
                 <p className="text-sm text-on-surface-variant mt-1">
-                  ¿Por qué estás reportando {targetType === "center" ? "este centro" : "esta solicitud"}?
+                  ¿Por qué estás reportando{" "}
+                  {targetType === "center" ? "este centro" : "esta solicitud"}?
                 </p>
               </div>
 

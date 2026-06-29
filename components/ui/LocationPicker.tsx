@@ -11,8 +11,8 @@ import {
   useState,
 } from "react";
 import "leaflet/dist/leaflet.css";
-import LocationSearch from "./LocationSearch";
 import type { GeocodeResult } from "@/lib/geocode";
+import LocationSearch from "./LocationSearch";
 
 interface LocationPickerProps {
   value: { lat: number; lng: number } | null;

@@ -3,7 +3,7 @@
  * Cache-first reads: instant render from localStorage, then background refresh.
  */
 
-const CACHE_PREFIX = 'hv_cache_';
+const CACHE_PREFIX = "hv_cache_";
 const DEFAULT_TTL = 5 * 60 * 1000; // 5 minutes
 
 interface CacheEntry<T> {

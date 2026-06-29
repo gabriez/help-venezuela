@@ -1,5 +1,6 @@
 "use client";
 
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getCacheItem, setCacheItem } from "@/lib/db/cache";
 import {
@@ -8,10 +9,8 @@ import {
   processQueue,
   type RetryEntry,
 } from "@/lib/db/retry-queue";
-import { useRealtimeRequests } from "@/lib/supabase/realtime";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
-
 import { supabase } from "@/lib/supabase/browser";
+import { useRealtimeRequests } from "@/lib/supabase/realtime";
 import type { HelpRequest } from "@/types/entity";
 
 const CACHE_KEY = "help_requests";
@@ -74,7 +73,9 @@ function handleRealtimeEvent(
       if (!payload.new) return prev;
       // If the request was marked as expired, remove it from the active list
       if (payload.new.expired === true) {
-        return prev.filter((r) => r.id !== payload.old?.id && r.id !== payload.new?.id);
+        return prev.filter(
+          (r) => r.id !== payload.old?.id && r.id !== payload.new?.id,
+        );
       }
       const updated = mapRowToRequest(payload.new);
       return prev.map((r) => (r.id === updated.id ? updated : r));
@@ -127,16 +128,13 @@ export function useHelpRequests() {
 
   // ── Realtime — replaces polling ────────────────────────────────────
   useRealtimeRequests(
-    useCallback(
-      (payload) => {
-        setRequests((prev) => {
-          const next = handleRealtimeEvent(prev, payload);
-          setCacheItem(CACHE_KEY, next);
-          return next;
-        });
-      },
-      [],
-    ),
+    useCallback((payload) => {
+      setRequests((prev) => {
+        const next = handleRealtimeEvent(prev, payload);
+        setCacheItem(CACHE_KEY, next);
+        return next;
+      });
+    }, []),
   );
 
   // ── Retry queue processor ──────────────────────────────────────────

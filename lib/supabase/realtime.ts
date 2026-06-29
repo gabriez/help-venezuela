@@ -16,9 +16,9 @@
 
 "use client";
 
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { useEffect, useRef } from "react";
 import { supabase } from "./browser";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
 type Tables = "centers" | "help_requests";
 
@@ -28,7 +28,9 @@ type Tables = "centers" | "help_requests";
  */
 function useRealtimeTable(
   table: Tables,
-  onChange: (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => void,
+  onChange: (
+    payload: RealtimePostgresChangesPayload<Record<string, unknown>>,
+  ) => void,
 ): void {
   // Keep a stable ref to avoid re-subscribing on every render
   const callbackRef = useRef(onChange);
@@ -54,14 +56,18 @@ function useRealtimeTable(
 
 /** Subscribe to all changes on the `centers` table. */
 export function useRealtimeCenters(
-  onChange: (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => void,
+  onChange: (
+    payload: RealtimePostgresChangesPayload<Record<string, unknown>>,
+  ) => void,
 ): void {
   useRealtimeTable("centers", onChange);
 }
 
 /** Subscribe to all changes on the `help_requests` table. */
 export function useRealtimeRequests(
-  onChange: (payload: RealtimePostgresChangesPayload<Record<string, unknown>>) => void,
+  onChange: (
+    payload: RealtimePostgresChangesPayload<Record<string, unknown>>,
+  ) => void,
 ): void {
   useRealtimeTable("help_requests", onChange);
 }

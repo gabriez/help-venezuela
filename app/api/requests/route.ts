@@ -36,13 +36,19 @@ export async function POST(request: Request) {
 
     if (dbError) {
       console.error("Supabase insert error:", dbError);
-      return NextResponse.json({ error: "Failed to create request" }, { status: 500 });
+      return NextResponse.json(
+        { error: "Failed to create request" },
+        { status: 500 },
+      );
     }
 
     return NextResponse.json({ success: true }, { status: 201 });
   } catch (err) {
     console.error("POST /api/requests error:", err);
-    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body" },
+      { status: 400 },
+    );
   }
 }
 
@@ -54,14 +60,23 @@ export async function DELETE(request: Request) {
     const id = searchParams.get("id");
 
     if (!id) {
-      return NextResponse.json({ error: "Missing query param: id" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Missing query param: id" },
+        { status: 400 },
+      );
     }
 
-    const { error: dbError } = await supabase.from("help_requests").delete().eq("id", id);
+    const { error: dbError } = await supabase
+      .from("help_requests")
+      .delete()
+      .eq("id", id);
 
     if (dbError) {
       console.error("Supabase delete error:", dbError);
-      return NextResponse.json({ error: "Failed to delete request" }, { status: 500 });
+      return NextResponse.json(
+        { error: "Failed to delete request" },
+        { status: 500 },
+      );
     }
 
     return NextResponse.json({ success: true });
