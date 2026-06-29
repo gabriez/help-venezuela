@@ -59,7 +59,7 @@ export default function MapLegend() {
   return (
     <div
       className={`
-				absolute bottom-4 left-4 z-[100]
+				absolute bottom-4 left-4 z-[9]
 				bg-surface/90 backdrop-blur-md
 				border border-outline-variant
 				rounded-xl shadow-lg
@@ -76,7 +76,7 @@ export default function MapLegend() {
         {collapsed ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
       </button>
 
-      {!collapsed && (
+      {collapsed && (
         <div className="px-3 pb-3 space-y-3">
           {/* Centros */}
           <div>
