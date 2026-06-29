@@ -41,6 +41,7 @@ function SidebarWithTour({
   centers,
   allRequests,
   onSearchSelect,
+  onCenterSelect,
 }: {
   sidebarOpen: boolean;
   setSidebarOpen: (v: boolean) => void;
@@ -49,6 +50,7 @@ function SidebarWithTour({
   centers: EmergencyEntity[];
   allRequests: HelpRequest[];
   onSearchSelect?: (result: GeocodeResult) => void;
+  onCenterSelect?: (center: EmergencyEntity) => void;
 }) {
   const { currentTarget } = useHelp();
   const isForcedByTour = useMemo(
@@ -78,6 +80,7 @@ function SidebarWithTour({
           centers={centers}
           requests={allRequests}
           onSearchSelect={onSearchSelect}
+          onCenterSelect={onCenterSelect}
         />
       </aside>
 
@@ -158,6 +161,10 @@ export default function HomePage() {
             centers={centers}
             allRequests={allRequests}
             onSearchSelect={handleSearchGlobal}
+            onCenterSelect={(c) => {
+              handleSupplyListCenterSelect(c);
+              setSidebarOpen(false);
+            }}
           />
 
           <main className="flex-1 relative" data-tour="map">
